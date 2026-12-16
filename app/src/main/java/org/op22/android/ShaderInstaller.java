@@ -70,7 +70,29 @@ final class ShaderInstaller {
             }
             count++;
         }
+        installOptionalPreset(assets, root);
         Log.i("OP22", "Verified and installed " + count + " pinned SPIR-V files into " + dir);
         return count;
+    }
+    private static void installOptionalPreset(AssetManager assets, Path root) throws IOException {
+        String[] available = assets.list("op22/config");
+        if (available == null || !java.util.Arrays.asList(available).contains("rspec_vk_switch.ltx")) {
+            Log.w("OP22", "Pinned Vulkan preset not bundled; engine defaults may be used");
+            return;
+        }
+        Path dir = root.resolve("gamedata").resolve("config");
+        Files.createDirectories(dir);
+        if (!dir.toRealPath().equals(dir)) throw new IOException("Unexpected config directory alias");
+        Path target = dir.resolve("rspec_vk_switch.ltx");
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            Log.i("OP22", "Existing Vulkan preset preserved");
+            return;
+        }
+        Path temp = Files.createTempFile(dir, ".op22-", ".tmp");
+        try (InputStream in = assets.open("op22/config/rspec_vk_switch.ltx")) {
+            Files.copy(in, temp, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(temp, target);
+            Log.i("OP22", "Installed original Vulkan preset");
+        } finally { Files.deleteIfExists(temp); }
     }
 }
