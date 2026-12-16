@@ -5,9 +5,11 @@ from pathlib import Path
 
 REVISION = "fe9205c557dcb36eac284a7c60b340b434dfd0b9"
 RELATIVE = "ogsr_engine/xrGame/string_table.cpp"
+ROOT = Path(__file__).resolve().parents[1]
 
 HELPERS = r'''
 #ifdef __ANDROID__
+#include "op22_localization_text.hpp"
 namespace {
 struct LegacyTextDirectory
 {
@@ -150,15 +152,13 @@ NEW_INIT = br'''#ifdef __ANDROID__
         else
             Msg("[OP22] Configured table absent: %s.xml", name.c_str());
     }
-    if (legacy)
-    {
-        const auto version = pData->m_StringTable.find(STRING_ID("version"));
-        if (version == pData->m_StringTable.end() || !version->second ||
-            !version->second.c_str()[0] || !xr_strcmp(version->second.c_str(), "version"))
-            Debug.fatal(DEBUG_INFO, "[OP22] Legacy localization lacks a real version entry; original data incomplete or incompatible");
-    }
     if (pData->m_StringTable.empty())
         Debug.fatal(DEBUG_INFO, "[OP22] No valid string table entries were loaded");
+    const auto version = pData->m_StringTable.find(STRING_ID("version"));
+    if (version == pData->m_StringTable.end() || !version->second ||
+        !version->second.c_str()[0] || !xr_strcmp(version->second.c_str(), "version"))
+        Debug.fatal(DEBUG_INFO, "[OP22] Localization lacks a real version entry; original data incomplete or incompatible");
+    Msg("[OP22] Required localization version entry loaded");
     Msg("[OP22] Loaded %u localization entries", (u32)pData->m_StringTable.size());
 #else
 ''' + OLD_INIT + b'\n#endif'
@@ -170,35 +170,62 @@ NEW_LOAD = br'''#ifdef __ANDROID__
     const bool xml_result = uiXml.Init(CONFIG_PATH, _s, xml_file_full);
 #endif'''
 
-OLD_NODES = b'    int string_num = uiXml.GetNodesNum(uiXml.GetRoot(), "string");'
-NEW_NODES = br'''#ifdef __ANDROID__
-    if (!uiXml.GetRoot() || strcmp(uiXml.GetRoot()->Value(), "string_table"))
+OLD_ENTRIES = b'''    int string_num = uiXml.GetNodesNum(uiXml.GetRoot(), "string");
+
+    for (int i = 0; i < string_num; ++i)
+    {
+        LPCSTR string_name = uiXml.ReadAttrib(uiXml.GetRoot(), "string", i, "id", NULL);
+
+        if (WriteErrorsToLog && pData->m_StringTable.contains(string_name))
+            Msg("!![%s] duplicate string table id: [%s]", __FUNCTION__, string_name);
+
+        LPCSTR string_text = uiXml.Read(uiXml.GetRoot(), "string:text", i, NULL);
+
+        VERIFY3(string_text, "string table entry does not has a text", string_name);
+
+        STRING_VALUE str_val = ParseLine(string_text, string_name, true);
+
+        pData->m_StringTable[string_name] = str_val;
+    }'''
+NEW_ENTRIES = br'''#ifdef __ANDROID__
+    const auto* root = uiXml.GetRoot() ? uiXml.GetRoot()->ToElement() : nullptr;
+    if (!root || strcmp(root->Value(), "string_table"))
     {
         Msg("[OP22] XML is not a string_table: %s", xml_file_full);
         return;
     }
-#endif
-    int string_num = uiXml.GetNodesNum(uiXml.GetRoot(), "string");'''
-
-OLD_ID = b'        LPCSTR string_name = uiXml.ReadAttrib(uiXml.GetRoot(), "string", i, "id", NULL);'
-NEW_ID = br'''        LPCSTR string_name = uiXml.ReadAttrib(uiXml.GetRoot(), "string", i, "id", NULL);
-#ifdef __ANDROID__
+    u32 accepted = 0, missing_id = 0, missing_text = 0, duplicate = 0;
+    for (const auto* entry = root->FirstChildElement("string"); entry;
+         entry = entry->NextSiblingElement("string"))
+    {
+        const char* string_name = entry->Attribute("id");
         if (!string_name || !string_name[0])
         {
-            Msg("[OP22] Invalid localization ID in %s at index %d", xml_file_full, i);
+            ++missing_id;
             continue;
         }
-#endif'''
-
-OLD_TEXT = b'        VERIFY3(string_text, "string table entry does not has a text", string_name);'
-NEW_TEXT = br'''#ifdef __ANDROID__
-        if (!string_name || !string_name[0] || !string_text)
+        const auto string_text = op22_text::select(*entry, pData->m_sLanguage.c_str());
+        if (!op22_text::nonblank(string_text))
         {
-            Msg("[OP22] Invalid localization entry in %s at index %d", xml_file_full, i);
+            ++missing_text;
+            if (missing_text <= 3)
+            {
+                const auto* first = entry->FirstChildElement();
+                Msg("[OP22] Missing localization text in %s id=%s first_tag=%s",
+                    xml_file_full, string_name, first ? first->Value() : "(none)");
+            }
             continue;
         }
-#endif
-        VERIFY3(string_text, "string table entry does not has a text", string_name);'''
+        if (pData->m_StringTable.contains(string_name))
+            ++duplicate;
+        STRING_VALUE str_val = ParseLine(string_text.c_str(), string_name, true);
+        pData->m_StringTable[string_name] = str_val;
+        ++accepted;
+    }
+    Msg("[OP22] Localization table %s: accepted=%u missing_id=%u missing_text=%u duplicates=%u",
+        xml_file_full, accepted, missing_id, missing_text, duplicate);
+#else
+''' + OLD_ENTRIES + b'\n#endif'
 
 OLD_PLACEHOLDER = br'''        res.append(str + k, b - str - k);
         const char* e = strstr(b + LEN, "$$");
@@ -216,11 +243,11 @@ NEW_PLACEHOLDER = br'''        const char* e = strstr(b + LEN, "$$");
         int len = (int)(e - b - LEN);'''
 
 def adapt(data):
-    if HELPERS.encode() in data and NEW_INIT in data and NEW_LOAD in data and NEW_NODES in data and NEW_ID in data and NEW_TEXT in data and NEW_PLACEHOLDER in data:
+    if HELPERS.encode() in data and NEW_INIT in data and NEW_LOAD in data and NEW_ENTRIES in data and NEW_PLACEHOLDER in data:
         return data
     anchor = b'extern const xr_token* GetLanguagesToken();'
     for old, new in ((anchor, anchor + HELPERS.encode()), (OLD_INIT, NEW_INIT),
-                     (OLD_LOAD, NEW_LOAD), (OLD_NODES, NEW_NODES), (OLD_ID, NEW_ID), (OLD_TEXT, NEW_TEXT), (OLD_PLACEHOLDER, NEW_PLACEHOLDER)):
+                     (OLD_LOAD, NEW_LOAD), (OLD_ENTRIES, NEW_ENTRIES), (OLD_PLACEHOLDER, NEW_PLACEHOLDER)):
         if data.count(old) != 1:
             raise ValueError("Unexpected string_table.cpp anchor")
         data = data.replace(old, new, 1)
@@ -231,7 +258,9 @@ def main():
     if subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip() != REVISION:
         raise ValueError("Unexpected OGSR revision")
     path = root / RELATIVE
-    path.write_bytes(adapt(path.read_bytes()))
+    data = adapt(path.read_bytes())
+    (path.parent / "op22_localization_text.hpp").write_bytes((ROOT / "native/compat/localization_text.hpp").read_bytes())
+    path.write_bytes(data)
     print("OP-2.2 legacy localization index compatibility enabled")
 
 if __name__ == "__main__":
