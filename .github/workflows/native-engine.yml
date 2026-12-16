@@ -1,6 +1,12 @@
 name: Native ARM64 engine attempt
 on:
   workflow_dispatch:
+    inputs:
+      upload_experimental_apk:
+        description: 'Upload experimental APK (confirm third-party distribution obligations are satisfied)'
+        required: true
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -72,6 +78,41 @@ jobs:
       - name: Record APK native contents
         run: |
           python3 -c 'import zipfile; p="app/build/outputs/apk/experimental/debug/app-experimental-debug.apk"; z=zipfile.ZipFile(p); n=set(z.namelist()); required={"lib/arm64-v8a/"+x for x in ("libmain.so","libSDL2.so","libc++_shared.so","libop22_platform.so")}; assert required <= n, required-n; print("\\n".join(sorted(required)))' | tee apk-native-contents.log
+      - name: Prepare experimental APK notices
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_experimental_apk }}
+        run: |
+          set -euo pipefail
+          mkdir -p apk-artifact/upstream-notices
+          cp app/build/outputs/apk/experimental/debug/app-experimental-debug.apk apk-artifact/OP-2.2-Android-arm64-experimental.apk
+          cp LICENSE LICENSE_SCOPE.md THIRD_PARTY_NOTICES.md docs/LICENSE_RELEASE_GATE.md apk-artifact/
+          cp upstream/sources.json apk-artifact/sources.json
+          cp .upstream/resolved.json apk-artifact/resolved.json
+          cp apk-native-contents.log apk-artifact/
+          git rev-parse HEAD > apk-artifact/project-revision.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          source = Path('.upstream')
+          output = Path('apk-artifact/upstream-notices')
+          for path in source.rglob('*'):
+              if not path.is_file() or path.is_symlink() or '.git' in path.parts:
+                  continue
+              name = path.name.upper()
+              if name.startswith(('LICENSE', 'LICENCE', 'COPYING', 'COPYRIGHT', 'NOTICE', 'AUTHORS', 'ACKNOWLEDG')):
+                  dest = output / path.relative_to(source)
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(path, dest)
+          assert (output / 'ogsr/LICENSE.md').is_file(), 'Missing engine license'
+          PY
+          (cd apk-artifact && sha256sum OP-2.2-Android-arm64-experimental.apk > SHA256SUMS)
+      - name: Upload experimental ARM64 APK
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_experimental_apk }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: OP-2.2-Android-ARM64-experimental
+          path: apk-artifact/
+          if-no-files-found: error
+          retention-days: 7
       - name: Preserve diagnostics (no engine binaries)
         if: always()
         uses: actions/upload-artifact@v4
