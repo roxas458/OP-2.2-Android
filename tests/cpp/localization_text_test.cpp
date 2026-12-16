@@ -129,5 +129,5 @@ int main()
         Node n("string");
         assert(select(n, "rus").empty());
     }
-    std::cout << "14 localization traversal assertions passed\n";
+    std::cout << "15 localization traversal assertions passed\n";
 }
