@@ -15,7 +15,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
-    private static final int PICK_FOLDER = 22;
+    private static final int PICK_FOLDER = 22, IMPORT_FOLDER = 23;
+    private Button importData, launch;
     private static native String nativeProbe();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private TextView report;
@@ -31,7 +32,7 @@ public final class MainActivity extends Activity {
         title.setTextSize(26);
         layout.addView(title);
         TextView stage = new TextView(this);
-        stage.setText("0.2.2.5 • Экспериментальная адаптация.");
+        stage.setText("0.2.3 • Экспериментальная адаптация.");
         layout.addView(stage);
         TextView nativeStatus = new TextView(this);
         try {
@@ -41,7 +42,7 @@ public final class MainActivity extends Activity {
             nativeStatus.setText("Native library error: " + e.getMessage());
         }
         layout.addView(nativeStatus);
-        Button launch = new Button(this);
+        launch = new Button(this);
         launch.setText("Запустить экспериментальный движок");
         Intent game = new Intent().setClassName(this, "org.op22.android.GameActivity");
         if (game.resolveActivity(getPackageManager()) != null) {
@@ -49,7 +50,7 @@ public final class MainActivity extends Activity {
                 java.io.File root = getExternalFilesDir(null);
                 if (root == null || !new java.io.File(root, "fsgame.ltx").isFile()) {
                     report.setText("Для запуска требуется fsgame.ltx в папке приложения: " + root
-                        + ". Выбор папки ниже только диагностирует ресурсы.");
+                        + ". Используйте импорт игровых ресурсов ниже.");
                     return;
                 }
                 startActivity(game);
@@ -64,6 +65,14 @@ public final class MainActivity extends Activity {
             startActivityForResult(i, PICK_FOLDER);
         });
         layout.addView(select);
+        importData = new Button(this);
+        importData.setText("Импортировать игровые ресурсы (без перезаписи)");
+        importData.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(i, IMPORT_FOLDER);
+        });
+        layout.addView(importData);
         report = new TextView(this);
         report.setText("Выберите корневую папку оригинальной модификации.");
         layout.addView(report);
@@ -73,17 +82,19 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request,result,data);
-        if (request != PICK_FOLDER || result != RESULT_OK || data == null || data.getData() == null) return;
+        if ((request != PICK_FOLDER && request != IMPORT_FOLDER) || result != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         select.setEnabled(false);
-        report.setText("Проверка содержимого папки...");
+        importData.setEnabled(false);
+        launch.setEnabled(false);
+        report.setText(request == IMPORT_FOLDER ? "Копирование ресурсов. Не закрывайте приложение." : "Проверка содержимого папки...");
         worker.execute(() -> {
             String message;
-            try { message = inspect(uri); }
-            catch (RuntimeException e) { message = "Ошибка доступа: " + e.getClass().getSimpleName(); }
+            try { message = request == IMPORT_FOLDER ? new AssetInstaller(getContentResolver(), uri).install(getExternalFilesDir(null)) : inspect(uri); }
+            catch (java.io.IOException | RuntimeException e) { android.util.Log.e("OP22", "Asset operation failed", e); message = "Ошибка: " + e.getMessage(); }
             final String output = message;
             runOnUiThread(() -> {
-                if (!isDestroyed()) { report.setText(output); select.setEnabled(true); }
+                if (!isDestroyed()) { report.setText(output); select.setEnabled(true); importData.setEnabled(true); launch.setEnabled(true); }
             });
         });
     }
