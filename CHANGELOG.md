@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 — Device validation preparation
+- CI #9 attempt 2 verified native runtime, experimental APK packaging and four ARM64 libraries.
+- Add explicit SAF resource import with staged copying, no overwrite and byte-preserving app-data alias conversion.
+- Add four host Java profile checks, SDL startup logs and optional Vulkan feature declaration.
+- Advance pinned license inspection; release gate remains closed.
+- Device startup, import on Android and main menu remain unverified; new build pending.
+
 ## Repository identity & licensing overhaul (documentation)
 - Add original vector logo and atmospheric banner, bilingual README, and development roadmap.
 - Add MIT license for maintainer-owned original material and explicit license scope; retain upstream terms.
