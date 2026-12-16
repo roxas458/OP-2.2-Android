@@ -35,3 +35,7 @@ gradle :app:assembleExperimentalDebug
 Владелец и сопровождающий Android-адаптации — [roxas458](https://github.com/roxas458). Авторство исходных проектов сохраняется. MIT применяется только к оригинальным материалам, на которые у сопровождающего есть права; движок и сторонние компоненты сохраняют свои условия.
 
 [Область лицензии](LICENSE_SCOPE.md) · [Сторонние авторы](THIRD_PARTY_NOTICES.md) · [Условия публикации сборок](docs/LICENSE_RELEASE_GATE.md)
+
+## Получение APK через GitHub Actions
+
+После выполнения условий [лицензионного аудита](docs/LICENSE_RELEASE_GATE.md) откройте Actions → Native ARM64 engine attempt → Run workflow, выберите main и включите upload_experimental_apk. При успешной сборке появится артефакт OP-2.2-Android-ARM64-experimental. Автоматические сборки по push по-прежнему сохраняют только диагностику. В публичном репозитории артефакт доступен другим авторизованным пользователям GitHub.
