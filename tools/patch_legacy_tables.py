@@ -191,10 +191,10 @@ NEW_TEXT = br'''#ifdef __ANDROID__
         VERIFY3(string_text, "string table entry does not has a text", string_name);'''
 
 OLD_PLACEHOLDER = br'''        res.append(str + k, b - str - k);
-        const char* e = strstr(b + LEN, "$");
+        const char* e = strstr(b + LEN, "$$");
 
         int len = (int)(e - b - LEN);'''
-NEW_PLACEHOLDER = br'''        const char* e = strstr(b + LEN, "$");
+NEW_PLACEHOLDER = br'''        const char* e = strstr(b + LEN, "$$");
 #ifdef __ANDROID__
         if (!e || e - b - LEN >= sizeof(srcbuff))
         {
