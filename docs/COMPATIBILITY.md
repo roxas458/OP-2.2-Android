@@ -21,3 +21,6 @@ Run 49710987634 passed 12 unit tests and the mimalloc guarded-size verification.
 
 ## 0.2.2.3
 Run 49711504800 failed before CMake because malformed grep lines contained duplicated build commands. This was an integration-script regression, not a C++ error. Replace the entire malformed block with a compiler-only check and one CMake configure command. Add a mocked shell test to verify arguments and failure behavior.
+
+## 0.2.2.4
+Run 49711770770 passed 14 tests, CMake configuration and generation, and reached 1108/2248 Ninja operations. vk_world_gpu.cpp:1226 failed because clodConfig in meshoptimizer v1.2 has no simplify_prune field. The pinned header has no equivalent config option; the overlay enables it only when available via a dependent C++20 requires expression. Without it, normal simplification remains in use, but disconnected shells may remain at higher detail and performance/appearance require validation. Original upstream notices are unchanged. The renderer source in particular requires in-game author credit before distributing a binary. Ninja now collects up to ten failed commands per attempt; no engine link has been verified.

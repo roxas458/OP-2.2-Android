@@ -10,6 +10,7 @@ test -f "$ndk/build/cmake/android.toolchain.cmake" || { echo "Install NDK 27.3.1
 python3 tools/fetch_upstream.py
 src="$root/.upstream/ogsr"
 deps="$root/.upstream/deps"
+python3 tools/patch_renderer.py "$src"
 patch="$src/3rd_party/Src/mimalloc/patches/0001-guarded-usable-size-without-padding.patch"
 if [ -f "$patch" ]; then
   m="$src/3rd_party/Src/mimalloc/mimalloc"
@@ -40,7 +41,7 @@ cmake -S "$src/ogsr_engine" -B "$root/build-engine/android-arm64" -G Ninja \
   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_shared \
   -DMI_BIG_ENDIAN:BOOL=OFF -DCMAKE_BUILD_TYPE=Release -DOGSR_WITH_GNS=OFF \
   -DOGSR_SDL2_DIR="$deps/SDL2" -DOGSR_OPENAL_DIR="$deps/openal-soft"
-cmake --build "$root/build-engine/android-arm64" --target xr_3da --parallel "${OP22_JOBS:-2}"
+cmake --build "$root/build-engine/android-arm64" --target xr_3da --parallel "${OP22_JOBS:-2}" -- -k 10
 so="$root/build-engine/android-arm64/xr_3da/libmain.so"
 test -f "$so"
 "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h "$so"

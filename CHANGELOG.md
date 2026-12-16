@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2.4
+- Fix OGSR 2 cluster LOD compilation against pinned meshoptimizer v1.2 by enabling simplify_prune only when supported by the actual config type.
+- Apply revision-checked renderer overlay at build time; keep original source notices.
+- Add three overlay regression tests. Continue Ninja through up to ten failed commands to gather more diagnostics.
+- Run 49711770770 passed 14 tests and completed CMake configuration; stopped around 1108/2248 build operations. Native link and APK remain unverified.
+
 ## 0.2.2.3
 - Repair malformed shell lines introduced in 0.2.2.2; use a compile-only Android ARM64 endian probe and pass MI_BIG_ENDIAN=OFF exactly once.
 - Add shell syntax and mocked build-wrapper regression tests covering CMake arguments and probe failure.
