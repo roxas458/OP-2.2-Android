@@ -36,3 +36,7 @@ The MIT license for original maintainer-owned material does not override any ups
 Root license files inspected at the pinned revisions: OGSR 2 (noncommercial), SDL2 (zlib), OpenAL Soft (GNU Library GPL v2 text), concurrentqueue (BSD with separately licensed portions), LZ4 (BSD-2-Clause library and GPL elsewhere), mimalloc (MIT), cpputils (Boost 1.0), Vulkan Memory Allocator (MIT-style), meshoptimizer (MIT), RmlUi (MIT), FreeType (dual-license choice). The exact license files for squashfs-tools-ng and zstd were not retrieved; their status remains open. Root notices alone do not establish which files and licenses apply to the binary.
 
 OpenAL Soft linkage mode, source/relinking obligations, embedded OGSR components and the complete notice bundle still need verification. Do not upload the engine APK until these are resolved.
+
+## 0.2.4 engine shader assets
+
+SPIR-V files staged from ogsr_engine/Layers/xrRenderVulkan/shaders at the same pinned OGSR 2 revision are third-party engine material, not MIT-licensed adaptation artwork. Preserve upstream license and notices, and include the corresponding shader sources/provenance when applicable. The optional original Vulkan configuration has the same provenance. No original OP-2.2 game archives are bundled. The distribution review remains incomplete.
