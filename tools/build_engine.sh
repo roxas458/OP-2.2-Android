@@ -17,6 +17,8 @@ if [ -f "$patch" ]; then
     git -C "$m" apply "$patch"
   elif git -C "$m" apply --reverse --check "$patch"; then
     echo "mimalloc patch already applied"
+  elif python3 tools/check_mimalloc.py "$m"; then
+    echo "Pinned mimalloc already implements the guarded-size correction upstream"
   else
     echo "Upstream mimalloc patch cannot be applied; inspect before proceeding."
     exit 3

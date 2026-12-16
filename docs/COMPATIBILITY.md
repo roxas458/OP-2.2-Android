@@ -12,3 +12,6 @@ SDLActivity experimental flavor is not tested yet. Native dependencies and Vulka
 
 ## 0.2.2
 Run 49710139190 stopped in setup-android: failed to find package 'tools'. The action's default packages string includes obsolete 'tools'; explicitly select platform-tools. The six existing tests passed before this failure. No compiler error has yet been observed. New archive probe only checks magic and plausible first-chunk bounds, not decoding or mod compatibility. Runtime checks and packaging remain to be validated.
+
+## 0.2.2.1
+CI run 49710452955: SDK and 13 source checkouts succeeded; 9 tests passed. The build halted before CMake at the obsolete mimalloc patch. Pinned mimalloc e84d276f0c867b7411002caac103343591dc974f already implements the guarded-block size subtraction in the no-padding branch of src/free.c. The new checker matches that exact code and revision. zstd is pinned to 3df9f4d4bea252034dc9058def12fdcbe098c7ad from the same run.

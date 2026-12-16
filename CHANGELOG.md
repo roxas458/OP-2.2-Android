@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2.1
+- Recognize the guarded-size fix already present in the pinned mimalloc source; retain fail-closed handling for unknown versions.
+- Pin zstd to the SHA resolved by successful source preparation in run 49710452955.
+- Add three regression tests for the patch recognition gate.
+- Nine earlier tests passed; native compiler has not yet run.
+
 ## 0.2.2
 - Avoid removed SDK tools package by requesting platform-tools explicitly.
 - Align launcher NDK with engine NDK; add native ELF and SDL_main checks.

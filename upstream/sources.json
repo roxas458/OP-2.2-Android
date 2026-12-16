@@ -32,7 +32,7 @@
   {
     "path": "ogsr/3rd_party/Src/zstd/zstd",
     "url": "https://github.com/facebook/zstd.git",
-    "revision": "refs/heads/dev"
+    "revision": "3df9f4d4bea252034dc9058def12fdcbe098c7ad"
   },
   {
     "path": "ogsr/3rd_party/Src/mimalloc/mimalloc",

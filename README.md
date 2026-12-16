@@ -2,9 +2,9 @@
 
 Experimental, unofficial native Android adaptation of S.T.A.L.K.E.R. OP-2.2.
 
-**0.2.2 — Native Linking & Experimental APK Build Attempt**
+**0.2.2.1 — Native Compilation Hotfix**
 
-The project now prepares the real OGSR 2 source tree and its dependencies in a local cache and invokes its Android CMake target. The OGSR revision is fixed; zstd's development branch is the one provisional dependency, and its resolved SHA is recorded. No third-party sources or original game assets are committed to this repository. No successful engine link, playable APK or OP-2.2 compatibility is claimed.
+The project now prepares the real OGSR 2 source tree and its dependencies in a local cache and invokes its Android CMake target. All 13 source entries now use fixed commit revisions. No third-party sources or original game assets are committed to this repository. No successful engine link, playable APK or OP-2.2 compatibility is claimed.
 
 ## Engine build (Linux)
 Install Android NDK 27.3.13750724, CMake >= 3.24, Ninja, Git, Python 3 and a host C/C++ compiler. Set ANDROID_HOME (or ANDROID_NDK_HOME).
@@ -27,3 +27,5 @@ After a successful engine build, run `bash tools/stage_runtime.sh`, then `gradle
 The upstream engine changes working directory to the application's external files directory. For a local test, place your legally obtained data there (normally Android/data/org.op22.android/files), with fsgame.ltx and archives at the root. The diagnostic folder picker does not copy files. A candidate config can be generated with `python3 tools/prepare_profile.py ORIGINAL.ltx NEW.ltx`; inspect it before copying into the test directory. It only changes the app-data alias, not other paths or archive compatibility. Use adb logcat -s ogsr for engine logs. No real device validation yet.
 
 0.2.2 fixes the obsolete SDK tools package request, verifies staged ELF architecture, shared-library dependencies and SDL_main, and attempts experimental packaging in CI only after native build success. Experimental binaries are not uploaded pending license review. Use `python3 tools/archive_probe.py /path/to/OP-2.2` for bounded read-only format hints, not extraction. See [distribution gate](docs/LICENSE_RELEASE_GATE.md).
+
+0.2.2.1: CI run 49710452955 installed the SDK and fetched all sources, but the mimalloc patch failed because the pinned upstream already subtracts the guard page in the no-padding implementation. The build now verifies that exact implementation and revision instead of applying an obsolete patch. All engine compilation and packaging remain unverified.
