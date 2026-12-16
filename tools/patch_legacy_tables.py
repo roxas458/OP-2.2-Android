@@ -168,21 +168,31 @@ NEW_LOAD = br'''#ifdef __ANDROID__
 #endif'''
 
 OLD_NODES = b'    int string_num = uiXml.GetNodesNum(uiXml.GetRoot(), "string");'
-NEW_NODES = br'''    int string_num = uiXml.GetNodesNum(uiXml.GetRoot(), "string");
-#ifdef __ANDROID__
-    if (!uiXml.GetRoot() || strcmp(uiXml.GetRoot()->Value(), "string_table") || string_num == 0)
+NEW_NODES = br'''#ifdef __ANDROID__
+    if (!uiXml.GetRoot() || strcmp(uiXml.GetRoot()->Value(), "string_table"))
     {
-        Msg("[OP22] XML is not a populated string_table: %s", xml_file_full);
+        Msg("[OP22] XML is not a string_table: %s", xml_file_full);
         return;
     }
-#endif'''
+#endif
+    int string_num = uiXml.GetNodesNum(uiXml.GetRoot(), "string");'''
+
+OLD_TEXT = b'        VERIFY3(string_text, "string table entry does not has a text", string_name);'
+NEW_TEXT = br'''#ifdef __ANDROID__
+        if (!string_name || !string_name[0] || !string_text)
+        {
+            Msg("[OP22] Invalid localization entry in %s at index %d", xml_file_full, i);
+            continue;
+        }
+#endif
+        VERIFY3(string_text, "string table entry does not has a text", string_name);'''
 
 def adapt(data):
-    if HELPERS.encode() in data and NEW_INIT in data and NEW_LOAD in data and NEW_NODES in data:
+    if HELPERS.encode() in data and NEW_INIT in data and NEW_LOAD in data and NEW_NODES in data and NEW_TEXT in data:
         return data
     anchor = b'extern const xr_token* GetLanguagesToken();'
     for old, new in ((anchor, anchor + HELPERS.encode()), (OLD_INIT, NEW_INIT),
-                     (OLD_LOAD, NEW_LOAD), (OLD_NODES, NEW_NODES)):
+                     (OLD_LOAD, NEW_LOAD), (OLD_NODES, NEW_NODES), (OLD_TEXT, NEW_TEXT)):
         if data.count(old) != 1:
             raise ValueError("Unexpected string_table.cpp anchor")
         data = data.replace(old, new, 1)
