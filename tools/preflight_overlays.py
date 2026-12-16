@@ -115,6 +115,8 @@ def verify_applied(root, report):
         if hashlib.sha256((root / path).read_bytes()).hexdigest() != digest:
             raise ValueError("Applied overlay differs from audited source: " + path)
     generated = {
+        str(Path(tables.RELATIVE).parent / "op22_localization_text.hpp"):
+            (ROOT / "native/compat/localization_text.hpp").read_bytes(),
         str(Path(xml.RELATIVE).parent / "op22_xml_paths.hpp"):
             (ROOT / "native/compat/xml_paths.hpp").read_bytes(),
         str(Path(resources.TEXTURE).parent / "op22_asset_bounds.hpp"):
