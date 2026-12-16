@@ -10,14 +10,17 @@ import analyze_startup
 class Legacy030Tests(unittest.TestCase):
     def test_localization_patch(self):
         source = b"\n".join((b"extern const xr_token* GetLanguagesToken();",
-                           tables.OLD_INIT, tables.OLD_LOAD, tables.OLD_NODES,
-                           tables.OLD_ID, tables.OLD_TEXT, tables.OLD_PLACEHOLDER))
+                           tables.OLD_INIT, tables.OLD_LOAD, tables.OLD_ENTRIES,
+                           tables.OLD_PLACEHOLDER))
         patched = tables.adapt(source)
         self.assertEqual(tables.adapt(patched), patched)
         self.assertIn(b"FS.file_find_prefix", patched)
         self.assertIn(b"Configured table absent", patched)
         self.assertIn(b'STRING_ID("version")', patched)
         self.assertIn(b'No valid string table entries', patched)
+        self.assertIn(b'op22_text::select(*entry', patched)
+        self.assertIn(b'Required localization version entry loaded', patched)
+        self.assertIn(b'missing_text <= 3', patched)
 
     def test_localization_rejects_changed_upstream(self):
         with self.assertRaises(ValueError):
