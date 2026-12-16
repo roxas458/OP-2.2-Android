@@ -180,6 +180,16 @@ NEW_NODES = br'''#ifdef __ANDROID__
 #endif
     int string_num = uiXml.GetNodesNum(uiXml.GetRoot(), "string");'''
 
+OLD_ID = b'        LPCSTR string_name = uiXml.ReadAttrib(uiXml.GetRoot(), "string", i, "id", NULL);'
+NEW_ID = br'''        LPCSTR string_name = uiXml.ReadAttrib(uiXml.GetRoot(), "string", i, "id", NULL);
+#ifdef __ANDROID__
+        if (!string_name || !string_name[0])
+        {
+            Msg("[OP22] Invalid localization ID in %s at index %d", xml_file_full, i);
+            continue;
+        }
+#endif'''
+
 OLD_TEXT = b'        VERIFY3(string_text, "string table entry does not has a text", string_name);'
 NEW_TEXT = br'''#ifdef __ANDROID__
         if (!string_name || !string_name[0] || !string_text)
@@ -206,11 +216,11 @@ NEW_PLACEHOLDER = br'''        const char* e = strstr(b + LEN, "$$");
         int len = (int)(e - b - LEN);'''
 
 def adapt(data):
-    if HELPERS.encode() in data and NEW_INIT in data and NEW_LOAD in data and NEW_NODES in data and NEW_TEXT in data and NEW_PLACEHOLDER in data:
+    if HELPERS.encode() in data and NEW_INIT in data and NEW_LOAD in data and NEW_NODES in data and NEW_ID in data and NEW_TEXT in data and NEW_PLACEHOLDER in data:
         return data
     anchor = b'extern const xr_token* GetLanguagesToken();'
     for old, new in ((anchor, anchor + HELPERS.encode()), (OLD_INIT, NEW_INIT),
-                     (OLD_LOAD, NEW_LOAD), (OLD_NODES, NEW_NODES), (OLD_TEXT, NEW_TEXT), (OLD_PLACEHOLDER, NEW_PLACEHOLDER)):
+                     (OLD_LOAD, NEW_LOAD), (OLD_NODES, NEW_NODES), (OLD_ID, NEW_ID), (OLD_TEXT, NEW_TEXT), (OLD_PLACEHOLDER, NEW_PLACEHOLDER)):
         if data.count(old) != 1:
             raise ValueError("Unexpected string_table.cpp anchor")
         data = data.replace(old, new, 1)
