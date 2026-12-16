@@ -40,3 +40,6 @@ OpenAL Soft linkage mode, source/relinking obligations, embedded OGSR components
 ## 0.2.4 engine shader assets
 
 SPIR-V files staged from ogsr_engine/Layers/xrRenderVulkan/shaders at the same pinned OGSR 2 revision are third-party engine material, not MIT-licensed adaptation artwork. Preserve upstream license and notices, and include the corresponding shader sources/provenance when applicable. The optional original Vulkan configuration has the same provenance. No original OP-2.2 game archives are bundled. The distribution review remains incomplete.
+
+## 0.3.0 development: upstream touch UI
+The three files touch.rml, touch_close.rml and touch.rcss are staged directly from the pinned OGSR 2 revision under Game/Resources_SoC_1.0006/gamedata/config/ui_rml. They are upstream material subject to the applicable OGSR license and attribution requirements, not newly authored MIT assets. Preserve author credit (including in-game credit where required), provenance and source availability. Distribution review is still incomplete.
