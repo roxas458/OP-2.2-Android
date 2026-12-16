@@ -10,6 +10,7 @@ test -f "$ndk/build/cmake/android.toolchain.cmake" || { echo "Install NDK 27.3.1
 python3 tools/fetch_upstream.py
 src="$root/.upstream/ogsr"
 deps="$root/.upstream/deps"
+python3 tools/preflight_overlays.py "$src" --report overlay-audit.json
 python3 tools/patch_renderer.py "$src"
 python3 tools/patch_localization.py "$src"
 python3 tools/patch_legacy_tables.py "$src"
