@@ -7,8 +7,8 @@ android {
         applicationId 'org.op22.android'
         minSdk 26
         targetSdk 34
-        versionCode 10
-        versionName '0.2.3'
+        versionCode 11
+        versionName '0.2.4'
         ndk { abiFilters 'arm64-v8a' }
         externalNativeBuild {
             cmake { cppFlags '-std=c++17 -Wall -Wextra' }
@@ -30,6 +30,7 @@ android {
         experimental {
             java.srcDir rootProject.file('.upstream/deps/SDL2/android-project/app/src/main/java')
             jniLibs.srcDir rootProject.file('build-engine/apk-libs')
+            assets.srcDir rootProject.file('build-engine/apk-assets')
         }
     }
     compileOptions {
@@ -41,6 +42,9 @@ android {
 tasks.configureEach { task ->
     if (task.name == 'preExperimentalBuild') {
         task.doFirst {
+            if (!rootProject.file('build-engine/apk-assets/op22/shaders/manifest.json').isFile()) {
+                throw new GradleException('Missing shader pack: run tools/stage_runtime.sh first')
+            }
             ['libmain.so', 'libSDL2.so', 'libc++_shared.so'].each { lib ->
                 if (!rootProject.file("build-engine/apk-libs/arm64-v8a/${lib}").isFile()) {
                     throw new GradleException("Missing ${lib}: run tools/build_engine.sh and tools/stage_runtime.sh first")

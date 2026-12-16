@@ -21,4 +21,5 @@ install -m 644 "$main" "$dest/libmain.so"
 install -m 644 "${sdl[0]}" "$dest/libSDL2.so"
 install -m 644 "$cxx" "$dest/libc++_shared.so"
 python3 tools/check_runtime.py "$readelf" "$dest"
+python3 tools/stage_shaders.py .upstream/ogsr build-engine/apk-assets
 echo "Local runtime staged. Inspect dependencies before running."
