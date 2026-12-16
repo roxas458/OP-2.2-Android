@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2.2
+- Fix mimalloc cross-compilation endian detection by verifying target Clang predefined macros and setting MI_BIG_ENDIAN=OFF for Android ARM64 only.
+- CI run 49710987634 passed 12 tests and source preparation; CMake found Vulkan but did not complete configuration.
+- Engine compilation and APK packaging remain unverified.
+
 ## 0.2.2.1
 - Recognize the guarded-size fix already present in the pinned mimalloc source; retain fail-closed handling for unknown versions.
 - Pin zstd to the SHA resolved by successful source preparation in run 49710452955.

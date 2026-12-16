@@ -15,3 +15,6 @@ Run 49710139190 stopped in setup-android: failed to find package 'tools'. The ac
 
 ## 0.2.2.1
 CI run 49710452955: SDK and 13 source checkouts succeeded; 9 tests passed. The build halted before CMake at the obsolete mimalloc patch. Pinned mimalloc e84d276f0c867b7411002caac103343591dc974f already implements the guarded-block size subtraction in the no-padding branch of src/free.c. The new checker matches that exact code and revision. zstd is pinned to 3df9f4d4bea252034dc9058def12fdcbe098c7ad from the same run.
+
+## 0.2.2.2
+Run 49710987634 passed 12 unit tests and the mimalloc guarded-size verification. CMake failed at mimalloc check_big_endian (MI_BIG_ENDIAN_EXITCODE): its check_c_source_runs cannot execute Android binaries on the host. The pinned source test returns 1 for little-endian and 0 for big-endian. The build now verifies the actual Android Clang target's predefined architecture and byte-order macros before setting MI_BIG_ENDIAN:BOOL=OFF to bypass only this run-time probe. Vulkan 1.3.275 was found by CMake; native linking and APK packaging did not run.

@@ -2,7 +2,7 @@
 
 Experimental, unofficial native Android adaptation of S.T.A.L.K.E.R. OP-2.2.
 
-**0.2.2.1 — Native Compilation Hotfix**
+**0.2.2.2 — ARM64 Cross-Compilation Hotfix**
 
 The project now prepares the real OGSR 2 source tree and its dependencies in a local cache and invokes its Android CMake target. All 13 source entries now use fixed commit revisions. No third-party sources or original game assets are committed to this repository. No successful engine link, playable APK or OP-2.2 compatibility is claimed.
 
@@ -29,3 +29,5 @@ The upstream engine changes working directory to the application's external file
 0.2.2 fixes the obsolete SDK tools package request, verifies staged ELF architecture, shared-library dependencies and SDL_main, and attempts experimental packaging in CI only after native build success. Experimental binaries are not uploaded pending license review. Use `python3 tools/archive_probe.py /path/to/OP-2.2` for bounded read-only format hints, not extraction. See [distribution gate](docs/LICENSE_RELEASE_GATE.md).
 
 0.2.2.1: CI run 49710452955 installed the SDK and fetched all sources, but the mimalloc patch failed because the pinned upstream already subtracts the guard page in the no-padding implementation. The build now verifies that exact implementation and revision instead of applying an obsolete patch. All engine compilation and packaging remain unverified.
+
+0.2.2.2 fixes the mimalloc try_run endian probe that stopped CMake in CI run 49710987634. The Android target compiler must report AArch64 and little-endian before the build presets MI_BIG_ENDIAN=OFF. Native linking is still unverified.
