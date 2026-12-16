@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+- Fix missing sdkmanager on ubuntu-latest: pin ubuntu-24.04 and set up Android SDK/JDK explicitly.
+- Prepare separate experimental SDLActivity flavor and local ARM64 library staging.
+- Read-only original configuration conversion to a new file, with four unit tests.
+- No confirmed engine link, APK packaging, archive decoding or Lua script compatibility.
+
 ## 0.2.0
 - Pinned OGSR 2 baseline and external source manifest (zstd ref provisional).
 - Real upstream Android ARM64 CMake build wrapper, target xr_3da.

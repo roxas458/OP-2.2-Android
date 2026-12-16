@@ -3,7 +3,9 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-ndk="${ANDROID_NDK_HOME:-$sdk/ndk/27.3.13750724}"
+if [[ -z "$sdk" && -z "${ANDROID_NDK_HOME:-}" ]]; then echo "Set ANDROID_HOME or ANDROID_NDK_HOME"; exit 2; fi
+ndk="$sdk/ndk/27.3.13750724"
+if [[ ! -f "$ndk/build/cmake/android.toolchain.cmake" ]]; then ndk="${ANDROID_NDK_HOME:-$ndk}"; fi
 test -f "$ndk/build/cmake/android.toolchain.cmake" || { echo "Install NDK 27.3.13750724"; exit 2; }
 python3 tools/fetch_upstream.py
 src="$root/.upstream/ogsr"
@@ -13,6 +15,8 @@ if [ -f "$patch" ]; then
   m="$src/3rd_party/Src/mimalloc/mimalloc"
   if git -C "$m" apply --check "$patch"; then
     git -C "$m" apply "$patch"
+  elif git -C "$m" apply --reverse --check "$patch"; then
+    echo "mimalloc patch already applied"
   else
     echo "Upstream mimalloc patch cannot be applied; inspect before proceeding."
     exit 3

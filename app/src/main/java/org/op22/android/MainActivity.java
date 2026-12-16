@@ -31,7 +31,7 @@ public final class MainActivity extends Activity {
         title.setTextSize(26);
         layout.addView(title);
         TextView stage = new TextView(this);
-        stage.setText("0.1.0 • Диагностика платформы. Игра пока не запускается.");
+        stage.setText("0.2.1 • Экспериментальная адаптация.");
         layout.addView(stage);
         TextView nativeStatus = new TextView(this);
         try {
@@ -41,6 +41,21 @@ public final class MainActivity extends Activity {
             nativeStatus.setText("Native library error: " + e.getMessage());
         }
         layout.addView(nativeStatus);
+        Button launch = new Button(this);
+        launch.setText("Запустить экспериментальный движок");
+        Intent game = new Intent().setClassName(this, "org.op22.android.GameActivity");
+        if (game.resolveActivity(getPackageManager()) != null) {
+            launch.setOnClickListener(v -> {
+                java.io.File root = getExternalFilesDir(null);
+                if (root == null || !new java.io.File(root, "fsgame.ltx").isFile()) {
+                    report.setText("Для запуска требуется fsgame.ltx в папке приложения: " + root
+                        + ". Выбор папки ниже только диагностирует ресурсы.");
+                    return;
+                }
+                startActivity(game);
+            });
+            layout.addView(launch);
+        }
         select = new Button(this);
         select.setText("Выбрать папку ОП-2.2");
         select.setOnClickListener(v -> {

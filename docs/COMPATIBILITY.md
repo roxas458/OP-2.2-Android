@@ -1,0 +1,11 @@
+# OP-2.2 compatibility notes
+
+0.2.0 CI run 49709896274: both asset tests passed; the job stopped at sdkmanager not found, before downloading or compiling OGSR 2. 0.2.1 explicitly sets up the SDK and JDK.
+
+Reviewed upstream xrCore/LocatorAPI.cpp: OGSR recognizes .db* and .sq* archive candidates and has a separate external .xdb path. This does not establish that OP-2.2 archive headers, compression, registration order or file encodings are identical. Need real user-provided samples, then read-only archive parsing tests.
+
+Reviewed upstream xr_3da/x_ray.cpp: Android SDL_main changes cwd to SDL_AndroidGetExternalStoragePath; fsgame.ltx and args.txt are expected there. Use the original config as a basis; adjust app_data_root to a writable relative alias while preserving other mappings and original encoding. Inspect any remaining absolute paths. No original config is bundled.
+
+LuaJIT/Luabind are in the upstream target. Actual OP-2.2 script API compatibility requires a mod-specific binding inventory and runtime tests. No Lua bindings have been added or patched in 0.2.1.
+
+SDLActivity experimental flavor is not tested yet. Native dependencies and Vulkan capabilities must be validated on hardware. No engine binary is distributed before completing license audit.

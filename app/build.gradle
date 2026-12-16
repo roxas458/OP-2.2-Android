@@ -7,8 +7,8 @@ android {
         applicationId 'org.op22.android'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '0.1.0'
+        versionCode 3
+        versionName '0.2.1'
         ndk { abiFilters 'arm64-v8a' }
         externalNativeBuild {
             cmake { cppFlags '-std=c++17 -Wall -Wextra' }
@@ -17,8 +17,38 @@ android {
     externalNativeBuild {
         cmake { path file('src/main/cpp/CMakeLists.txt'); version '3.22.1' }
     }
+    flavorDimensions 'runtime'
+    productFlavors {
+        diagnostic { dimension 'runtime' }
+        experimental {
+            dimension 'runtime'
+            minSdk 29
+            versionNameSuffix '-experimental'
+        }
+    }
+    sourceSets {
+        experimental {
+            java.srcDir rootProject.file('.upstream/deps/SDL2/android-project/app/src/main/java')
+            jniLibs.srcDir rootProject.file('build-engine/apk-libs')
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'preExperimentalBuild') {
+        task.doFirst {
+            ['libmain.so', 'libSDL2.so'].each { lib ->
+                if (!rootProject.file("build-engine/apk-libs/arm64-v8a/${lib}").isFile()) {
+                    throw new GradleException("Missing ${lib}: run tools/build_engine.sh and tools/stage_runtime.sh first")
+                }
+            }
+            if (!rootProject.file('.upstream/deps/SDL2/android-project/app/src/main/java/org/libsdl/app/SDLActivity.java').isFile()) {
+                throw new GradleException('Missing SDL2 Java sources')
+            }
+        }
     }
 }

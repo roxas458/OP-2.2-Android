@@ -2,7 +2,7 @@
 
 Experimental, unofficial native Android adaptation of S.T.A.L.K.E.R. OP-2.2.
 
-**0.2.0 — Upstream Engine Integration & Native ARM64 Runtime (build attempt)**
+**0.2.1 — Native Engine Compilation & OP-2.2 Compatibility (experimental preparation)**
 
 The project now prepares the real OGSR 2 source tree and its dependencies in a local cache and invokes its Android CMake target. The OGSR revision is fixed; zstd's development branch is the one provisional dependency, and its resolved SHA is recorded. No third-party sources or original game assets are committed to this repository. No successful engine link, playable APK or OP-2.2 compatibility is claimed.
 
@@ -15,8 +15,13 @@ Run `bash tools/build_engine.sh` in a fresh checkout. The target is xr_3da (libm
 
 ## Diagnostic launcher (separate from engine)
 Install JDK 17, Gradle 8.7, Android SDK 34, NDK 26.3.11579264 and CMake 3.22.1.
-Run `gradle :app:assembleDebug` to build the diagnostic APK. The launcher remains version 0.1.0 and cannot launch the engine.
+Run `gradle :app:assembleDiagnosticDebug` to build the diagnostic APK. It does not contain the engine.
 
 See [upstream audit](docs/UPSTREAM.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 Unofficial noncommercial fan project. Not affiliated with GSC Game World or the OP-2.2 developers. Supply legally obtained game assets separately. Upstream license notices and source headers must be preserved.
+
+## Local experimental APK
+After a successful engine build, run `bash tools/stage_runtime.sh`, then `gradle :app:assembleExperimentalDebug`. Requires the launcher NDK 26.3.11579264 as well. The experimental flavor embeds the upstream SDL Java sources and real ARM64 shared objects. Do not redistribute until license compliance is complete. Packaging and launch have not been verified.
+
+The upstream engine changes working directory to the application's external files directory. For a local test, place your legally obtained data there (normally Android/data/org.op22.android/files), with fsgame.ltx and archives at the root. The diagnostic folder picker does not copy files. A candidate config can be generated with `python3 tools/prepare_profile.py ORIGINAL.ltx NEW.ltx`; inspect it before copying into the test directory. It only changes the app-data alias, not other paths or archive compatibility. Use adb logcat -s ogsr for engine logs. No real device validation yet.
