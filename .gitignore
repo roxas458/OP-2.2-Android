@@ -14,3 +14,6 @@ gamedata/
 build-engine/
 __pycache__/
 engine-build.log
+
+# Local native overlay preflight report
+/overlay-audit.json
