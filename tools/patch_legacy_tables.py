@@ -20,6 +20,25 @@ struct LegacyTextDirectory
 };
 LegacyTextDirectory op22_text_directory{CONFIG_PATH, "text", {}, 0};
 
+void op22_probe_text_parser()
+{
+    // Check the real embedded TinyXML on-device, without touching game files
+    // or inserting synthetic translations into CStringTable.
+    const auto test = [](const char* xml, const char* expected) {
+        TiXmlDocument doc;
+        doc.Parse(xml);
+        const auto* root = doc.RootElement();
+        const auto* entry = root ? root->FirstChildElement("string") : nullptr;
+        return !doc.Error() && entry && op22_text::select(*entry, "rus") == expected;
+    };
+    const bool ascii = test("<string_table><string id=\"probe\"><text><!--probe-->ASCII</text></string></string_table>", "ASCII");
+    const bool cp1251 = test("<?xml version=\"1.0\" encoding=\"windows-1251\"?><string_table><string id=\"probe\"><text>\xCF\xF0\xE8\xE2\xE5\xF2</text></string></string_table>",
+        "\xCF\xF0\xE8\xE2\xE5\xF2");
+    const bool utf8 = test("<?xml version=\"1.0\" encoding=\"UTF-8\"?><string_table><string id=\"probe\"><text>\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82</text></string></string_table>",
+        "\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82");
+    Msg("[OP22] TinyXML text probe: ASCII=%u CP1251=%u UTF8=%u", (u32)ascii, (u32)cp1251, (u32)utf8);
+}
+
 xr_vector<xr_string> op22_list_xml(LPCSTR alias, const xr_string& dir)
 {
     xr_vector<xr_string> result;
@@ -108,6 +127,7 @@ OLD_INIT = b'''    LPCSTR S = pSettings->r_string("string_table", "files");
     }'''
 
 NEW_INIT = br'''#ifdef __ANDROID__
+    op22_probe_text_parser();
     xr_vector<xr_string> requested;
     const auto add_requested = [&](LPCSTR name) {
         if (!name || !name[0]) return;
@@ -157,8 +177,15 @@ NEW_INIT = br'''#ifdef __ANDROID__
     const auto version = pData->m_StringTable.find(STRING_ID("version"));
     if (version == pData->m_StringTable.end() || !version->second ||
         !version->second.c_str()[0] || !xr_strcmp(version->second.c_str(), "version"))
-        Debug.fatal(DEBUG_INFO, "[OP22] Localization lacks a real version entry; original data incomplete or incompatible");
-    Msg("[OP22] Required localization version entry loaded");
+    {
+        if (legacy)
+            Debug.fatal(DEBUG_INFO, "[OP22] Legacy localization lacks a real version entry; original data incomplete or incompatible");
+        // When the entire configured list is present, preserve the original
+        // engine's translate() fallback rather than introduce a new blocker.
+        Msg("[OP22] Localization version entry missing from configured tables");
+    }
+    else
+        Msg("[OP22] Required localization version entry loaded");
     Msg("[OP22] Loaded %u localization entries", (u32)pData->m_StringTable.size());
 #else
 ''' + OLD_INIT + b'\n#endif'
