@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
         title.setTextSize(26);
         layout.addView(title);
         TextView stage = new TextView(this);
-        stage.setText("0.2.3 • Экспериментальная адаптация.");
+        stage.setText("0.2.4 • Экспериментальная адаптация.");
         layout.addView(stage);
         TextView nativeStatus = new TextView(this);
         try {
@@ -53,7 +53,32 @@ public final class MainActivity extends Activity {
                         + ". Используйте импорт игровых ресурсов ниже.");
                     return;
                 }
-                startActivity(game);
+                select.setEnabled(false);
+                importData.setEnabled(false);
+                launch.setEnabled(false);
+                report.setText("Проверка и установка Vulkan-шейдеров...");
+                worker.execute(() -> {
+                    try {
+                        int count = ShaderInstaller.install(getAssets(), root);
+                        runOnUiThread(() -> {
+                            if (isDestroyed() || isFinishing()) return;
+                            report.setText("Проверено шейдеров: " + count + ". Запуск движка.");
+                            select.setEnabled(true);
+                            importData.setEnabled(true);
+                            launch.setEnabled(true);
+                            startActivity(game);
+                        });
+                    } catch (java.io.IOException | RuntimeException e) {
+                        android.util.Log.e("OP22", "Shader preflight failed", e);
+                        runOnUiThread(() -> {
+                            if (isDestroyed() || isFinishing()) return;
+                            report.setText("Ошибка подготовки шейдеров: " + e.getMessage());
+                            select.setEnabled(true);
+                            importData.setEnabled(true);
+                            launch.setEnabled(true);
+                        });
+                    }
+                });
             });
             layout.addView(launch);
         }
@@ -114,7 +139,7 @@ public final class MainActivity extends Activity {
                 boolean dir = DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(1));
                 config |= !dir && name.equals("fsgame.ltx");
                 gamedata |= dir && name.equals("gamedata");
-                if (!dir && name.matches(".*\\.(db[0-9a-z]*|xdb|sq[0-9a-z]*)")) archives++;
+                if (!dir && name.matches(".*\\.(db[0-9a-z_]*|xdb|sq[0-9a-z_]*)")) archives++;
             }
         }
         return "fsgame.ltx: " + (config ? "найден" : "не найден")
