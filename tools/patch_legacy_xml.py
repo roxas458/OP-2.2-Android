@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RELATIVE = "ogsr_engine/xrCore/XML_Parser/xrXMLParser.cpp"
 ANCHOR = b"    xr_string str;\n\n    const auto loadFile = [&](LPCSTR file_name) {"
 ANDROID_PARSE = br'''#ifdef __ANDROID__
+    if (path && path[0] && FS.path_exist(path))
+    {
     // Canonical full virtual names detect cycles, including aliases and case.
     string_path current{};
     FS.update_path(current, path, current_xml_filename);
@@ -100,15 +102,16 @@ ANDROID_PARSE = br'''#ifdef __ANDROID__
             }
         }
     }
-#else
+    return;
+    }
+#endif
 '''
 
 def adapt(data):
     data = replace_once(data, b'#include "xrXMLParser.h"',
                         b'#include "xrXMLParser.h"\n#ifdef __ANDROID__\n#include "op22_xml_paths.hpp"\n#endif')
     data = replace_once(data, ANCHOR, ANDROID_PARSE + ANCHOR)
-    end = b'\n}\n\nbool CXml::Load(LPCSTR path_alias, LPCSTR path, LPCSTR _xml_filename, bool fatal)'
-    return replace_once(data, end, b'\n#endif' + end)
+    return data
 
 def main():
     root = Path(sys.argv[1])
