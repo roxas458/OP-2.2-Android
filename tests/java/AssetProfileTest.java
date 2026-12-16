@@ -13,7 +13,7 @@ public final class AssetProfileTest {
         if (!Arrays.equals(AssetProfile.adapt(bytes(input)), bytes(output))) throw new AssertionError("Byte preservation");
         rejects("$fs_root$ = x");
         rejects("$app_data_root$ = a\n$app_data_root$ = b");
-        rejects("$app_data_root$ = a\u0000");
+        rejects("$app_data_root$ = a" + (char)0);
         System.out.println("AssetProfile: 4 checks passed");
     }
 }
