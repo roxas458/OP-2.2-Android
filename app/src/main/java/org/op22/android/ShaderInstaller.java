@@ -71,6 +71,7 @@ final class ShaderInstaller {
             count++;
         }
         installOptionalPreset(assets, root);
+        installTouchUi(assets, root);
         Log.i("OP22", "Verified and installed " + count + " pinned SPIR-V files into " + dir);
         return count;
     }
@@ -95,4 +96,48 @@ final class ShaderInstaller {
             Log.i("OP22", "Installed original Vulkan preset");
         } finally { Files.deleteIfExists(temp); }
     }
+    private static void installTouchUi(AssetManager assets, Path root) throws IOException {
+        final String[] names = {"touch.rml", "touch_close.rml", "touch.rcss"};
+        final JSONObject hashes;
+        try (InputStream in = assets.open("op22/touch/manifest.json");
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096]; int n;
+            while ((n = in.read(buf)) != -1) {
+                if (out.size() + n > 65536) throw new IOException("Touch manifest too large");
+                out.write(buf, 0, n);
+            }
+            JSONObject manifest = new JSONObject(out.toString("UTF-8"));
+            if (!"fe9205c557dcb36eac284a7c60b340b434dfd0b9".equals(manifest.getString("revision")))
+                throw new IOException("Touch UI revision mismatch");
+            hashes = manifest.getJSONObject("sha256");
+            if (hashes.length() != names.length) throw new IOException("Unexpected touch manifest");
+        } catch (org.json.JSONException e) { throw new IOException("Invalid touch manifest", e); }
+
+        // Match the standard OP-2.2 $game_config$ mapping without changing fsgame.ltx.
+        Path dir = root.resolve("gamedata").resolve("config").resolve("ui_rml");
+        Files.createDirectories(dir);
+        if (!dir.toRealPath().equals(dir)) throw new IOException("Unexpected touch UI directory alias");
+        for (String name : names) {
+            String expected = hashes.optString(name);
+            if (!expected.matches("[a-f0-9]{64}")) throw new IOException("Invalid touch UI hash");
+            Path target = dir.resolve(name);
+            if (Files.exists(target, LinkOption.NOFOLLOW_LINKS) &&
+                    (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) || !hash(target).equals(expected))) {
+                Log.w("OP22", "Existing touch UI pack preserved; conflicting document: " + name);
+                return;
+            }
+        }
+        for (String name : names) {
+            Path target = dir.resolve(name);
+            if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) continue;
+            Path temp = Files.createTempFile(dir, ".op22-touch-", ".tmp");
+            try (InputStream in = assets.open("op22/touch/" + name)) {
+                Files.copy(in, temp, StandardCopyOption.REPLACE_EXISTING);
+                if (!hash(temp).equals(hashes.optString(name))) throw new IOException("Touch UI hash mismatch: " + name);
+                Files.move(temp, target);
+            } finally { Files.deleteIfExists(temp); }
+        }
+        Log.i("OP22", "Pinned OGSR touch UI verified and installed");
+    }
+
 }
