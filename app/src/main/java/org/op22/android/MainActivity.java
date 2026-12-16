@@ -1,0 +1,103 @@
+package org.op22.android;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.DocumentsContract;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public final class MainActivity extends Activity {
+    private static final int PICK_FOLDER = 22;
+    private static native String nativeProbe();
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private TextView report;
+    private Button select;
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int p = (int)(24 * getResources().getDisplayMetrics().density);
+        layout.setPadding(p,p,p,p);
+        TextView title = new TextView(this);
+        title.setText("ОП-2.2 / Android");
+        title.setTextSize(26);
+        layout.addView(title);
+        TextView stage = new TextView(this);
+        stage.setText("0.1.0 • Диагностика платформы. Игра пока не запускается.");
+        layout.addView(stage);
+        TextView nativeStatus = new TextView(this);
+        try {
+            System.loadLibrary("op22_platform");
+            nativeStatus.setText(nativeProbe());
+        } catch (LinkageError e) {
+            nativeStatus.setText("Native library error: " + e.getMessage());
+        }
+        layout.addView(nativeStatus);
+        select = new Button(this);
+        select.setText("Выбрать папку ОП-2.2");
+        select.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(i, PICK_FOLDER);
+        });
+        layout.addView(select);
+        report = new TextView(this);
+        report.setText("Выберите корневую папку оригинальной модификации.");
+        layout.addView(report);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(layout);
+        setContentView(scroll);
+    }
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request,result,data);
+        if (request != PICK_FOLDER || result != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        select.setEnabled(false);
+        report.setText("Проверка содержимого папки...");
+        worker.execute(() -> {
+            String message;
+            try { message = inspect(uri); }
+            catch (RuntimeException e) { message = "Ошибка доступа: " + e.getClass().getSimpleName(); }
+            final String output = message;
+            runOnUiThread(() -> {
+                if (!isDestroyed()) { report.setText(output); select.setEnabled(true); }
+            });
+        });
+    }
+    private String inspect(Uri tree) {
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree,
+                DocumentsContract.getTreeDocumentId(tree));
+        String[] columns = {DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE};
+        boolean config = false, gamedata = false;
+        int archives = 0;
+        try (Cursor c = getContentResolver().query(children, columns, null, null, null)) {
+            if (c == null) return "Не удалось прочитать папку.";
+            while (c.moveToNext()) {
+                String name = c.getString(0);
+                if (name == null) continue;
+                name = name.toLowerCase(Locale.ROOT);
+                boolean dir = DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(1));
+                config |= !dir && name.equals("fsgame.ltx");
+                gamedata |= dir && name.equals("gamedata");
+                if (!dir && name.matches(".*\\.db[0-9a-z]*")) archives++;
+            }
+        }
+        return "fsgame.ltx: " + (config ? "найден" : "не найден")
+                + "\ngamedata: " + (gamedata ? "найдена" : "не найдена")
+                + "\nВозможных архивов .db*: " + archives
+                + "\nПроверка только верхнего уровня. Совместимость не подтверждена.";
+    }
+    @Override protected void onDestroy() {
+        worker.shutdownNow();
+        super.onDestroy();
+    }
+}

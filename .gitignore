@@ -1,0 +1,12 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+*.apk
+game-data/
+gamedata/
+*.db
+*.db[0-9]*
