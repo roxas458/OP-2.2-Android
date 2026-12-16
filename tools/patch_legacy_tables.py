@@ -37,6 +37,9 @@ void op22_probe_text_parser()
     const bool utf8 = test("<?xml version=\"1.0\" encoding=\"UTF-8\"?><string_table><string id=\"probe\"><text>\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82</text></string></string_table>",
         "\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82");
     Msg("[OP22] TinyXML text probe: ASCII=%u CP1251=%u UTF8=%u", (u32)ascii, (u32)cp1251, (u32)utf8);
+    const bool nested = test("<string_table><string id=\"probe\"><text><eng>other</eng><rus><![CDATA[legacy]]></rus></text></string></string_table>", "legacy");
+    const bool tagged = test("<string_table><string id=\"probe\"><text lang=\"eng\">other</text><text lang=\"ru\">legacy</text></string></string_table>", "legacy");
+    Msg("[OP22] TinyXML language probe: nested=%u tagged=%u", (u32)nested, (u32)tagged);
 }
 
 xr_vector<xr_string> op22_list_xml(LPCSTR alias, const xr_string& dir)
@@ -238,8 +241,20 @@ NEW_ENTRIES = br'''#ifdef __ANDROID__
             if (missing_text <= 3)
             {
                 const auto* first = entry->FirstChildElement();
-                Msg("[OP22] Missing localization text in %s id=%s first_tag=%s",
-                    xml_file_full, string_name, first ? first->Value() : "(none)");
+                const auto* nested = first ? first->FirstChildElement() : nullptr;
+                const char* declared = first ? op22_text::language_of(*first) : nullptr;
+                u32 text_nodes = 0, element_nodes = 0, other_nodes = 0;
+                if (first)
+                    for (const auto* child = first->FirstChild(); child; child = child->NextSibling())
+                    {
+                        if (child->ToText()) ++text_nodes;
+                        else if (child->ToElement()) ++element_nodes;
+                        else ++other_nodes;
+                    }
+                Msg("[OP22] Missing localization text in %s id=%s first_tag=%s nested_tag=%s declared_lang=%s text_nodes=%u elements=%u other=%u",
+                    xml_file_full, string_name, first ? first->Value() : "(none)",
+                    nested ? nested->Value() : "(none)", declared ? declared : "(none)",
+                    text_nodes, element_nodes, other_nodes);
             }
             continue;
         }
