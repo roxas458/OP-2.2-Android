@@ -14,7 +14,8 @@ DDS_PATCHES = [
      br'''    if (mipLevels == 0) mipLevels = 1;
 #ifdef __ANDROID__
     const VkPhysicalDeviceProperties* op22_properties = nullptr;
-    vmaGetPhysicalDeviceProperties(VulkanHW.m_Allocator, &op22_properties);
+    if (VulkanHW.m_Allocator)
+        vmaGetPhysicalDeviceProperties(VulkanHW.m_Allocator, &op22_properties);
     const u32 op22_limit = op22_properties ? op22_properties->limits.maxImageDimension2D : 8192u;
     if (!op22_assets::dimensions(width, height, mipLevels, op22_limit))
     {
@@ -51,7 +52,8 @@ DDS_PATCHES = [
      br'''    if (srcMips == 0) srcMips = 1;
 #ifdef __ANDROID__
     const VkPhysicalDeviceProperties* op22_cube_props = nullptr;
-    vmaGetPhysicalDeviceProperties(VulkanHW.m_Allocator, &op22_cube_props);
+    if (VulkanHW.m_Allocator)
+        vmaGetPhysicalDeviceProperties(VulkanHW.m_Allocator, &op22_cube_props);
     const u32 op22_limit = op22_cube_props ? op22_cube_props->limits.maxImageDimensionCube : 4096u;
     const bool op22_compressed = IsCompressedFormat(format);
     uint64_t op22_cube_bytes{};
