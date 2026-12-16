@@ -30,6 +30,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Java profile regression checks
+        run: |
+          mkdir -p /tmp/op22-java-tests
+          javac -d /tmp/op22-java-tests app/src/main/java/org/op22/android/AssetProfile.java tests/java/AssetProfileTest.java
+          java -cp /tmp/op22-java-tests org.op22.android.AssetProfileTest
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools

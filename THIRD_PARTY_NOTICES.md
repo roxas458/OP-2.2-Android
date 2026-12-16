@@ -30,3 +30,9 @@ The following inventory is generated from the source manifest. A fixed revision 
 | [freetype](https://github.com/freetype/freetype/tree/42608f77f20749dd6ddc9e0536788eaad70ea4b5) | `42608f77f20749dd6ddc9e0536788eaad70ea4b5` | Exact revision license review pending |
 
 The MIT license for original maintainer-owned material does not override any upstream terms. See [license scope](LICENSE_SCOPE.md). The distribution gate remains closed for the combined engine and experimental APK.
+
+## 0.2.3 preliminary pinned license inspection
+
+Root license files inspected at the pinned revisions: OGSR 2 (noncommercial), SDL2 (zlib), OpenAL Soft (GNU Library GPL v2 text), concurrentqueue (BSD with separately licensed portions), LZ4 (BSD-2-Clause library and GPL elsewhere), mimalloc (MIT), cpputils (Boost 1.0), Vulkan Memory Allocator (MIT-style), meshoptimizer (MIT), RmlUi (MIT), FreeType (dual-license choice). The exact license files for squashfs-tools-ng and zstd were not retrieved; their status remains open. Root notices alone do not establish which files and licenses apply to the binary.
+
+OpenAL Soft linkage mode, source/relinking obligations, embedded OGSR components and the complete notice bundle still need verification. Do not upload the engine APK until these are resolved.

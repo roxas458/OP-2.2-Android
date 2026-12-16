@@ -18,15 +18,15 @@ An unofficial, noncommercial native Android adaptation of S.T.A.L.K.E.R. OP-2.2,
 
 ## Development status
 
-**Engine linked. Device compatibility remains unverified.**
+**0.2.3 — First Native Device Validation preparation.** CI #9 built and checked an experimental APK; device compatibility remains unverified.
 
 | Milestone | Status |
 | --- | --- |
 | Pinned upstream source preparation | Verified |
 | Native ARM64 C++ compilation and libmain.so link | Verified in [CI #8](https://github.com/roxas458/OP-2.2-Android/actions/runs/49721557729) |
 | Regression tests | 19 passed in CI #8 |
-| Android dependency validation | GLESv1_CM allowlist corrected; [CI #9](https://github.com/roxas458/OP-2.2-Android/actions/runs/49725865990) rechecks |
-| Experimental engine APK | Not yet verified at publication |
+| Android dependency validation | Verified in [CI #9](https://github.com/roxas458/OP-2.2-Android/actions/runs/49725865990) |
+| Experimental engine APK | Packaged and native contents verified in CI #9; no APK artifact |
 | Main menu, rendering, scripts and OP-2.2 gameplay | Not verified |
 
 The CI badge reflects the workflow, not gameplay readiness. Engine binaries and the experimental APK are not uploaded pending license review.
@@ -61,13 +61,13 @@ The target is xr_3da (libmain.so), ARM64, Android API 29. The separate diagnosti
 
 ## Original game data
 
-Game assets are not included. For local testing, use a legally obtained OP-2.2 installation. The experimental runtime expects fsgame.ltx and archives in the app-specific external files directory (normally `Android/data/org.op22.android/files`). The diagnostic folder picker does not copy files.
+Game assets are not included. For local testing, use a legally obtained OP-2.2 installation. The experimental runtime expects fsgame.ltx and archives in the app-specific external files directory (normally `Android/data/org.op22.android/files`). The 0.2.3 launcher offers separate read-only inspection and explicit import. Import copies root archives and gamedata/db/patches/mods directories, adapts only the app-data alias in fsgame.ltx, and refuses to overwrite installed files. Import compatibility is not yet device-tested.
 
 ```bash
 python3 tools/inspect_assets.py /path/to/OP-2.2
 python3 tools/archive_probe.py /path/to/OP-2.2
 python3 tools/prepare_profile.py ORIGINAL.ltx NEW.ltx
-adb logcat -s ogsr
+adb logcat -s OP22 ogsr SDL AndroidRuntime linker
 ```
 
 Asset tools are read-only except the profile generator, which writes a separate candidate configuration. Review the generated file before use. Archive decoding, mod ABI and real device startup are not yet established.
