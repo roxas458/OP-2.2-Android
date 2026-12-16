@@ -25,7 +25,7 @@ def inventory(root):
     if not root.is_dir():
         raise ValueError("game root is not a directory")
     return [probe(p) for p in sorted(root.iterdir()) if p.is_file() and not p.is_symlink()
-            and re.search(r"\.(db[a-z0-9]*|xdb|sq[a-z0-9]*)$",p.name,re.I)]
+            and re.search(r"\.(db[a-z0-9_]*|xdb|sq[a-z0-9_]*)$",p.name,re.I)]
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root")
