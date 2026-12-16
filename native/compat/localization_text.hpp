@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
+#include <cstddef>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 
@@ -16,7 +18,7 @@ inline bool ascii_equal(std::string_view a, std::string_view b)
     const auto lower = [](unsigned char c) {
         return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c;
     };
-    for (size_t i = 0; i < a.size(); ++i)
+    for (std::size_t i = 0; i < a.size(); ++i)
         if (lower(a[i]) != lower(b[i])) return false;
     return true;
 }
