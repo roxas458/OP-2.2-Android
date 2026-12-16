@@ -101,12 +101,45 @@ def inspect(root):
             "touch_files_checked": len(FILES), "required_shaders_checked": len(REQUIRED),
             "scope": "Source transformation and asset preflight only; no native compilation or gameplay verification."}
 
+def verify_applied(root, report):
+    root = Path(root)
+    if report["revision"] != loc.REVISION:
+        raise ValueError("Audit report revision mismatch")
+    expected = {}
+    for entry in report["overlays"]:
+        expected[entry["path"]] = entry["after_sha256"]
+    planned = {path for _, files in plan() for path, _ in files}
+    if set(expected) != planned:
+        raise ValueError("Audit report does not cover every planned source file")
+    for path, digest in expected.items():
+        if hashlib.sha256((root / path).read_bytes()).hexdigest() != digest:
+            raise ValueError("Applied overlay differs from audited source: " + path)
+    generated = {
+        str(Path(xml.RELATIVE).parent / "op22_xml_paths.hpp"):
+            (ROOT / "native/compat/xml_paths.hpp").read_bytes(),
+        str(Path(resources.TEXTURE).parent / "op22_asset_bounds.hpp"):
+            (ROOT / "native/compat/asset_bounds.hpp").read_bytes(),
+        str(Path(menu.RELATIVE).parent / "op22_compat_menu.hpp"):
+            menu.make_header((ROOT / "native/compat/legacy_menu.rml").read_bytes()),
+        str(Path(inv.RELATIVE).parent / "op22_compat_inventory.hpp"):
+            inv.make_header((ROOT / "native/compat/legacy_inventory.rml").read_bytes()),
+    }
+    for path, data in generated.items():
+        if (root / path).read_bytes() != data:
+            raise ValueError("Generated compatibility header mismatch: " + path)
+    print(f"Verified {len(expected)} patched source files and {len(generated)} generated headers against the audit")
+    return len(expected)
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("upstream", type=Path)
     p.add_argument("--report", type=Path, default=Path("overlay-audit.json"))
+    p.add_argument("--verify-applied", action="store_true")
     args = p.parse_args()
     try:
+        if args.verify_applied:
+            verify_applied(args.upstream, json.loads(args.report.read_text()))
+            sys.exit(0)
         result = inspect(args.upstream)
         args.report.write_text(json.dumps(result, indent=2) + "\n")
         print(f"Preflight passed: {len(result['overlays'])} transformations, {result['unique_source_files']} upstream files.")
