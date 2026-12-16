@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+<title id="title">OP-2.2 Android monogram</title>
+<rect width="160" height="160" rx="18" fill="#141914"/>
+<path d="M22 51V24h27m62 0h27v27m0 58v27h-27m-62 0H22v-27" fill="none" stroke="#a4b18a" stroke-width="3"/>
+<path d="M37 78V49h39v29H37zm8-8h23V57H45zm38-21h40v19H91v10h-8zm8 8v3h24v-3z" fill="#d9e0ca" fill-rule="evenodd"/>
+<path d="M37 87h86v2H37z" fill="#7e8b65"/>
+<text x="80" y="115" font-family="monospace" font-size="25" font-weight="700" text-anchor="middle" fill="#b9c598">2.2</text>
+</svg>
