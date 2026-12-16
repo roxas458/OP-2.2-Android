@@ -11,7 +11,7 @@ class Legacy030Tests(unittest.TestCase):
     def test_localization_patch(self):
         source = b"\n".join((b"extern const xr_token* GetLanguagesToken();",
                            tables.OLD_INIT, tables.OLD_LOAD, tables.OLD_NODES,
-                           tables.OLD_TEXT, tables.OLD_PLACEHOLDER))
+                           tables.OLD_ID, tables.OLD_TEXT, tables.OLD_PLACEHOLDER))
         patched = tables.adapt(source)
         self.assertEqual(tables.adapt(patched), patched)
         self.assertIn(b"FS.file_find_prefix", patched)
