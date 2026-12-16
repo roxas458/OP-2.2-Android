@@ -39,6 +39,22 @@ def main():
     if subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip() != REVISION:
         raise ValueError("Unexpected OGSR revision")
     stage(root / "ogsr_engine/Layers/xrRenderVulkan/shaders", output)
+    # Locate only the exact engine preset at the pinned revision; never copy whole Game trees.
+    paths = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-r", "--name-only", "HEAD"], text=True).splitlines()
+    candidates = [p for p in paths if p.rsplit("/", 1)[-1] == "rspec_vk_switch.ltx"]
+    config = output / "op22" / "config"
+    config.mkdir(parents=True, exist_ok=True)
+    preset = config / "rspec_vk_switch.ltx"
+    preset.unlink(missing_ok=True)
+    if len(candidates) == 1:
+        data = subprocess.check_output(["git", "-C", str(root), "show", "HEAD:" + candidates[0]])
+        if data and len(data) <= 1024*1024 and b"\x00" not in data:
+            preset.write_bytes(data)
+            print("Staged pinned Vulkan preset:", candidates[0])
+        else:
+            print("WARNING: invalid upstream Vulkan preset; not staged")
+    else:
+        print("WARNING: Vulkan preset absent or ambiguous; no invented preset installed")
 
 if __name__ == "__main__":
     main()
