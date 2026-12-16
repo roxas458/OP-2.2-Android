@@ -39,6 +39,8 @@ def main():
     if subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip() != REVISION:
         raise ValueError("Unexpected OGSR revision")
     stage(root / "ogsr_engine/Layers/xrRenderVulkan/shaders", output)
+    from stage_touch_ui import stage as stage_touch
+    stage_touch(root, output)
     # Locate only the exact engine preset at the pinned revision; never copy whole Game trees.
     paths = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-r", "--name-only", "HEAD"], text=True).splitlines()
     candidates = [p for p in paths if p.rsplit("/", 1)[-1] == "rspec_vk_switch.ltx"]
