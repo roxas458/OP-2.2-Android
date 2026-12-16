@@ -7,6 +7,32 @@ if [[ -z "$sdk" && -z "${ANDROID_NDK_HOME:-}" ]]; then echo "Set ANDROID_HOME or
 ndk="$sdk/ndk/27.3.13750724"
 if [[ ! -f "$ndk/build/cmake/android.toolchain.cmake" ]]; then ndk="${ANDROID_NDK_HOME:-$ndk}"; fi
 test -f "$ndk/build/cmake/android.toolchain.cmake" || { echo "Install NDK 27.3.13750724"; exit 2; }
+if ! grep -Eq '^Pkg\.Revision[[:space:]]*=[[:space:]]*27\.3\.13750724[[:space:]]*$' "$ndk/source.properties"; then
+  echo "NDK revision mismatch: expected 27.3.13750724 (r27d)"
+  exit 2
+fi
+# Verify the target at compile time, not by executing an Android binary.
+cc="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
+"$cc" -x c -fsyntax-only - <<'ENDIAN_CHECK'
+#if !defined(__aarch64__) || !defined(__ANDROID__)
+#error Expected Android ARM64 target
+#endif
+#if !defined(__BYTE_ORDER__) || !defined(__ORDER_LITTLE_ENDIAN__) || (__BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__)
+#error Expected little-endian Android ABI
+#endif
+ENDIAN_CHECK
+echo "Verified ARM64 little-endian target; preseed mimalloc MI_BIG_ENDIAN=OFF"
+cxx="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++"
+"$cxx" -std=c++20 -x c++ -fsyntax-only - <<'CXX20_CHECK'
+#include <concepts>
+#include <span>
+#if !defined(__aarch64__) || !defined(__ANDROID__) || __cplusplus < 202002L
+#error Expected Android ARM64 C++20
+#endif
+static_assert(std::integral<int>);
+static_assert(requires(std::span<int> s) { s.size(); });
+CXX20_CHECK
+echo "Verified Android C++20 compiler and standard library headers"
 python3 tools/fetch_upstream.py
 src="$root/.upstream/ogsr"
 deps="$root/.upstream/deps"
@@ -39,17 +65,6 @@ if [ -f "$patch" ]; then
     exit 3
   fi
 fi
-# Verify the target at compile time, not by executing an Android binary.
-cc="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
-"$cc" -x c -fsyntax-only - <<'ENDIAN_CHECK'
-#if !defined(__aarch64__) || !defined(__ANDROID__)
-#error Expected Android ARM64 target
-#endif
-#if !defined(__BYTE_ORDER__) || !defined(__ORDER_LITTLE_ENDIAN__) || (__BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__)
-#error Expected little-endian Android ABI
-#endif
-ENDIAN_CHECK
-echo "Verified ARM64 little-endian target; preseed mimalloc MI_BIG_ENDIAN=OFF"
 cmake -S "$src/ogsr_engine" -B "$root/build-engine/android-arm64" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_shared \
