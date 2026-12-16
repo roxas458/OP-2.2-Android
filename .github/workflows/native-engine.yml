@@ -7,19 +7,6 @@ on:
         required: true
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/native-engine.yml'
-      - 'upstream/**'
-      - 'tools/build_engine.sh'
-      - 'tools/fetch_upstream.py'
-      - 'tools/prepare_profile.py'
-      - 'tests/**'
-      - 'app/**'
-      - 'tools/stage_runtime.sh'
-      - 'tools/archive_probe.py'
-      - 'tools/check_runtime.py'
 permissions:
   contents: read
 jobs:
@@ -77,7 +64,8 @@ jobs:
           test -f app/build/outputs/apk/experimental/debug/app-experimental-debug.apk
       - name: Record APK native contents
         run: |
-          python3 -c 'import zipfile; p="app/build/outputs/apk/experimental/debug/app-experimental-debug.apk"; z=zipfile.ZipFile(p); n=set(z.namelist()); required={"lib/arm64-v8a/"+x for x in ("libmain.so","libSDL2.so","libc++_shared.so","libop22_platform.so")}; assert required <= n, required-n; print("\\n".join(sorted(required)))' | tee apk-native-contents.log
+          set -o pipefail
+          python3 tools/check_apk.py app/build/outputs/apk/experimental/debug/app-experimental-debug.apk | tee apk-native-contents.log
       - name: Prepare experimental APK notices
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_experimental_apk }}
         run: |
