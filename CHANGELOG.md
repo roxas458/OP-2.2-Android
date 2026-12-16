@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4 — Native Localization & Vulkan Shader Compatibility
+- First Android log: 28 archives discovered, 81,882 files indexed, Vulkan swapchain and LuaJIT initialized; fatal missing articles.xml with null language before menu.
+- Add revision-checked localization and legacy graphics/audio configuration overlays; retain fatal errors for genuinely missing XML.
+- Stage and verify pinned SPIR-V pack (45 required names from the log); install before launch, preserve conflicting files; optional original Vulkan preset.
+- Accept underscore suffixes in real OP-2.2 archive names; add seven regression tests and APK shader hash verification.
+- Manual-only native workflow; optional artifact upload remains subject to distribution obligations. No automatic build or device verification performed for 0.2.4.
+
 ## 0.2.3 — Device validation preparation
 - CI #9 attempt 2 verified native runtime, experimental APK packaging and four ARM64 libraries.
 - Add explicit SAF resource import with staged copying, no overwrite and byte-preserving app-data alias conversion.
