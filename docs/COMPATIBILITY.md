@@ -9,3 +9,6 @@ Reviewed upstream xr_3da/x_ray.cpp: Android SDL_main changes cwd to SDL_AndroidG
 LuaJIT/Luabind are in the upstream target. Actual OP-2.2 script API compatibility requires a mod-specific binding inventory and runtime tests. No Lua bindings have been added or patched in 0.2.1.
 
 SDLActivity experimental flavor is not tested yet. Native dependencies and Vulkan capabilities must be validated on hardware. No engine binary is distributed before completing license audit.
+
+## 0.2.2
+Run 49710139190 stopped in setup-android: failed to find package 'tools'. The action's default packages string includes obsolete 'tools'; explicitly select platform-tools. The six existing tests passed before this failure. No compiler error has yet been observed. New archive probe only checks magic and plausible first-chunk bounds, not decoding or mod compatibility. Runtime checks and packaging remain to be validated.

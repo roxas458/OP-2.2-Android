@@ -10,7 +10,7 @@ build=build-engine/android-arm64
 dest=build-engine/apk-libs/arm64-v8a
 main="$build/xr_3da/libmain.so"
 test -f "$main"
-mapfile -t sdl < <(find "$build/SDL2" -type f -name 'libSDL2.so')
+mapfile -t sdl < <(find "$build/SDL2" \( -type f -o -type l \) -name 'libSDL2.so')
 [[ "${#sdl[@]}" == 1 ]] || { echo "Expected exactly one SDL2 shared library"; exit 2; }
 cxx="$ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
 for so in "$main" "${sdl[0]}" "$cxx"; do
@@ -20,5 +20,5 @@ mkdir -p "$dest"
 install -m 644 "$main" "$dest/libmain.so"
 install -m 644 "${sdl[0]}" "$dest/libSDL2.so"
 install -m 644 "$cxx" "$dest/libc++_shared.so"
-"$readelf" -d "$main" | grep NEEDED
+python3 tools/check_runtime.py "$readelf" "$dest"
 echo "Local runtime staged. Inspect dependencies before running."

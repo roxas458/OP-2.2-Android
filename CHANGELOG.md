@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+- Avoid removed SDK tools package by requesting platform-tools explicitly.
+- Align launcher NDK with engine NDK; add native ELF and SDL_main checks.
+- Attempt experimental APK packaging after successful native build without publishing binaries.
+- Add read-only archive format hints and tests.
+- No confirmed native link, real archive compatibility or playable build yet.
+
 ## 0.2.1
 - Fix missing sdkmanager on ubuntu-latest: pin ubuntu-24.04 and set up Android SDK/JDK explicitly.
 - Prepare separate experimental SDLActivity flavor and local ARM64 library staging.

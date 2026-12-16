@@ -2,13 +2,13 @@ plugins { id 'com.android.application' }
 android {
     namespace 'org.op22.android'
     compileSdk 34
-    ndkVersion '26.3.11579264'
+    ndkVersion '27.3.13750724'
     defaultConfig {
         applicationId 'org.op22.android'
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName '0.2.1'
+        versionCode 4
+        versionName '0.2.2'
         ndk { abiFilters 'arm64-v8a' }
         externalNativeBuild {
             cmake { cppFlags '-std=c++17 -Wall -Wextra' }
@@ -41,7 +41,7 @@ android {
 tasks.configureEach { task ->
     if (task.name == 'preExperimentalBuild') {
         task.doFirst {
-            ['libmain.so', 'libSDL2.so'].each { lib ->
+            ['libmain.so', 'libSDL2.so', 'libc++_shared.so'].each { lib ->
                 if (!rootProject.file("build-engine/apk-libs/arm64-v8a/${lib}").isFile()) {
                     throw new GradleException("Missing ${lib}: run tools/build_engine.sh and tools/stage_runtime.sh first")
                 }

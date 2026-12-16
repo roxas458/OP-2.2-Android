@@ -31,7 +31,7 @@ public final class MainActivity extends Activity {
         title.setTextSize(26);
         layout.addView(title);
         TextView stage = new TextView(this);
-        stage.setText("0.2.1 • Экспериментальная адаптация.");
+        stage.setText("0.2.2 • Экспериментальная адаптация.");
         layout.addView(stage);
         TextView nativeStatus = new TextView(this);
         try {
@@ -103,12 +103,12 @@ public final class MainActivity extends Activity {
                 boolean dir = DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(1));
                 config |= !dir && name.equals("fsgame.ltx");
                 gamedata |= dir && name.equals("gamedata");
-                if (!dir && name.matches(".*\\.db[0-9a-z]*")) archives++;
+                if (!dir && name.matches(".*\\.(db[0-9a-z]*|xdb|sq[0-9a-z]*)")) archives++;
             }
         }
         return "fsgame.ltx: " + (config ? "найден" : "не найден")
                 + "\ngamedata: " + (gamedata ? "найдена" : "не найдена")
-                + "\nВозможных архивов .db*: " + archives
+                + "\nВозможных архивов .db*, .xdb, .sq*: " + archives
                 + "\nПроверка только верхнего уровня. Совместимость не подтверждена.";
     }
     @Override protected void onDestroy() {
