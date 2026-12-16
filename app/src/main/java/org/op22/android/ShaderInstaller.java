@@ -41,6 +41,14 @@ final class ShaderInstaller {
 
         if (hashes.length() < 45) throw new IOException("Incomplete shader pack");
         Path root = rootFile.toPath().toRealPath();
+        Path profile = root.resolve("fsgame.ltx");
+        if (!Files.isRegularFile(profile, LinkOption.NOFOLLOW_LINKS) || Files.size(profile) > 1024 * 1024)
+            throw new IOException("Missing or oversized fsgame.ltx");
+        final String configName;
+        try { configName = GameConfigPath.directory(Files.readAllBytes(profile)); }
+        catch (IllegalArgumentException e) { throw new IOException(e.getMessage(), e); }
+        Path config = root.resolve("gamedata").resolve(configName);
+        Log.i("OP22", "Resolved game_config directory: " + config);
         Path dir = root.resolve("gamedata").resolve("shaders");
         Files.createDirectories(dir);
         if (!dir.toRealPath().equals(dir)) throw new IOException("Unexpected shader directory alias");
@@ -70,18 +78,18 @@ final class ShaderInstaller {
             }
             count++;
         }
-        installOptionalPreset(assets, root);
-        installTouchUi(assets, root);
+        installOptionalPreset(assets, config);
+        installTouchUi(assets, config);
         Log.i("OP22", "Verified and installed " + count + " pinned SPIR-V files into " + dir);
         return count;
     }
-    private static void installOptionalPreset(AssetManager assets, Path root) throws IOException {
+    private static void installOptionalPreset(AssetManager assets, Path config) throws IOException {
         String[] available = assets.list("op22/config");
         if (available == null || !java.util.Arrays.asList(available).contains("rspec_vk_switch.ltx")) {
             Log.w("OP22", "Pinned Vulkan preset not bundled; engine defaults may be used");
             return;
         }
-        Path dir = root.resolve("gamedata").resolve("config");
+        Path dir = config;
         Files.createDirectories(dir);
         if (!dir.toRealPath().equals(dir)) throw new IOException("Unexpected config directory alias");
         Path target = dir.resolve("rspec_vk_switch.ltx");
@@ -96,7 +104,7 @@ final class ShaderInstaller {
             Log.i("OP22", "Installed original Vulkan preset");
         } finally { Files.deleteIfExists(temp); }
     }
-    private static void installTouchUi(AssetManager assets, Path root) throws IOException {
+    private static void installTouchUi(AssetManager assets, Path config) throws IOException {
         final String[] names = {"touch.rml", "touch_close.rml", "touch.rcss"};
         final JSONObject hashes;
         try (InputStream in = assets.open("op22/touch/manifest.json");
@@ -113,8 +121,8 @@ final class ShaderInstaller {
             if (hashes.length() != names.length) throw new IOException("Unexpected touch manifest");
         } catch (org.json.JSONException e) { throw new IOException("Invalid touch manifest", e); }
 
-        // Match the standard OP-2.2 $game_config$ mapping without changing fsgame.ltx.
-        Path dir = root.resolve("gamedata").resolve("config").resolve("ui_rml");
+        // Use the supported alias resolved from the original profile.
+        Path dir = config.resolve("ui_rml");
         Files.createDirectories(dir);
         if (!dir.toRealPath().equals(dir)) throw new IOException("Unexpected touch UI directory alias");
         for (String name : names) {
