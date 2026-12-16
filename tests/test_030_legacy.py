@@ -21,6 +21,7 @@ class Legacy030Tests(unittest.TestCase):
         self.assertIn(b'op22_text::select(*entry', patched)
         self.assertIn(b'Required localization version entry loaded', patched)
         self.assertIn(b'missing_text <= 3', patched)
+        self.assertIn(b'TinyXML text probe: ASCII=%u CP1251=%u UTF8=%u', patched)
 
     def test_localization_rejects_changed_upstream(self):
         with self.assertRaises(ValueError):
