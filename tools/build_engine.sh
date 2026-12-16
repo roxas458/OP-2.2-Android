@@ -24,6 +24,7 @@ python3 tools/patch_legacy_resources.py "$src"
 python3 tools/patch_mobile_runtime.py "$src"
 python3 tools/patch_inventory_ui.py "$src"
 python3 tools/patch_game_lifecycle.py "$src"
+python3 tools/preflight_overlays.py "$src" --report overlay-audit.json --verify-applied
 patch="$src/3rd_party/Src/mimalloc/patches/0001-guarded-usable-size-without-padding.patch"
 if [ -f "$patch" ]; then
   m="$src/3rd_party/Src/mimalloc/mimalloc"
