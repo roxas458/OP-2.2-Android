@@ -137,6 +137,12 @@ NEW_INIT = br'''#ifdef __ANDROID__
     const bool legacy = requested.empty() || op22_text_directory.matched != requested.size();
     Msg("[OP22] Selected localization %s %s; legacy discovery=%u",
         op22_text_directory.alias, op22_text_directory.directory.c_str(), (u32)legacy);
+    // In recovery mode read additional real files first; declared files retain
+    // their configured precedence when IDs appear more than once.
+    if (legacy)
+        for (const auto& name : op22_text_directory.files)
+            if (!op22_contains(requested, name))
+                Load(name.c_str());
     for (const auto& name : requested)
     {
         if (op22_contains(op22_text_directory.files, name))
@@ -146,16 +152,13 @@ NEW_INIT = br'''#ifdef __ANDROID__
     }
     if (legacy)
     {
-        // The configured OGSR list may not match legacy game data. Read actual
-        // string tables, retain their IDs, and require the startup version ID.
-        for (const auto& name : op22_text_directory.files)
-            if (!op22_contains(requested, name))
-                Load(name.c_str());
         const auto version = pData->m_StringTable.find(STRING_ID("version"));
         if (version == pData->m_StringTable.end() || !version->second ||
             !version->second.c_str()[0] || !xr_strcmp(version->second.c_str(), "version"))
             Debug.fatal(DEBUG_INFO, "[OP22] Legacy localization lacks a real version entry; original data incomplete or incompatible");
     }
+    if (pData->m_StringTable.empty())
+        Debug.fatal(DEBUG_INFO, "[OP22] No valid string table entries were loaded");
     Msg("[OP22] Loaded %u localization entries", (u32)pData->m_StringTable.size());
 #else
 ''' + OLD_INIT + b'\n#endif'
@@ -187,12 +190,27 @@ NEW_TEXT = br'''#ifdef __ANDROID__
 #endif
         VERIFY3(string_text, "string table entry does not has a text", string_name);'''
 
+OLD_PLACEHOLDER = br'''        res.append(str + k, b - str - k);
+        const char* e = strstr(b + LEN, "$");
+
+        int len = (int)(e - b - LEN);'''
+NEW_PLACEHOLDER = br'''        const char* e = strstr(b + LEN, "$");
+#ifdef __ANDROID__
+        if (!e || e - b - LEN >= sizeof(srcbuff))
+        {
+            Msg("[OP22] Invalid action placeholder in localization: %s", skey ? skey : "");
+            break; // retain the original text via the final append
+        }
+#endif
+        res.append(str + k, b - str - k);
+        int len = (int)(e - b - LEN);'''
+
 def adapt(data):
-    if HELPERS.encode() in data and NEW_INIT in data and NEW_LOAD in data and NEW_NODES in data and NEW_TEXT in data:
+    if HELPERS.encode() in data and NEW_INIT in data and NEW_LOAD in data and NEW_NODES in data and NEW_TEXT in data and NEW_PLACEHOLDER in data:
         return data
     anchor = b'extern const xr_token* GetLanguagesToken();'
     for old, new in ((anchor, anchor + HELPERS.encode()), (OLD_INIT, NEW_INIT),
-                     (OLD_LOAD, NEW_LOAD), (OLD_NODES, NEW_NODES), (OLD_TEXT, NEW_TEXT)):
+                     (OLD_LOAD, NEW_LOAD), (OLD_NODES, NEW_NODES), (OLD_TEXT, NEW_TEXT), (OLD_PLACEHOLDER, NEW_PLACEHOLDER)):
         if data.count(old) != 1:
             raise ValueError("Unexpected string_table.cpp anchor")
         data = data.replace(old, new, 1)
