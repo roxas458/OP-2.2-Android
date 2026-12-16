@@ -113,6 +113,7 @@ jobs:
         with:
           name: native-engine-diagnostics
           path: |
+            overlay-audit.json
             engine-build.log
             runtime-check.log
             apk-build.log
