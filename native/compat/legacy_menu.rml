@@ -1,0 +1,56 @@
+<rml>
+<head>
+<title>OP-2.2 Android — compatibility menu</title>
+<style>
+body { font-family: letterica18; font-size: 24dp; color: #ede8d9; background-color: #121719; }
+#stage { width: 100%; height: 100%; padding: 48dp; box-sizing: border-box; }
+#heading { font-size: 34dp; margin-bottom: 12dp; color: #d9c08c; }
+#notice { font-size: 18dp; color: #a7b3b0; margin-bottom: 28dp; }
+.entry { display: block; width: 440dp; padding: 12dp 20dp; margin-bottom: 8dp; background-color: #252d30; color: #ede8d9; border-width: 1dp; border-color: #52605e; }
+.entry.sel, .entry:hover { border-color: #d9c08c; background-color: #384443; }
+#ver-engine { margin-top: 20dp; font-size: 16dp; color: #a7b3b0; }
+#msgbox { display: none; position: absolute; top: 16%; left: 52%; width: 380dp; padding: 20dp; background-color: #20292a; }
+</style>
+</head>
+<body data-space="screen" data-video="" data-video-night="" data-music="">
+<div id="stage">
+<div id="heading">ОП-2.2 / Android</div>
+<div id="notice">Временное меню совместимости — не оригинальный интерфейс ОП-2.2.</div>
+<div id="scr-main">
+<div id="set-main">
+<div class="entry" data-act="newgame">Новая игра</div>
+<div class="entry" data-act="quit">Выход</div>
+</div>
+<div id="set-main-last-save">
+<div class="entry" data-act="continue">Продолжить</div>
+<div class="entry" data-act="newgame">Новая игра</div>
+<div class="entry" data-act="quit">Выход</div>
+</div>
+<div id="set-single">
+<div class="entry" data-act="return">Вернуться в игру</div>
+<div class="entry" data-act="newgame">Новая игра</div>
+<div class="entry" data-act="quit">Выход</div>
+</div>
+<div id="set-single-dead">
+<div class="entry" data-act="newgame">Новая игра</div>
+<div class="entry" data-act="quit">Выход</div>
+</div>
+<div id="set-newgame">
+<div class="entry" data-act="difficulty:gd_novice">Новичок</div>
+<div class="entry" data-act="difficulty:gd_stalker">Сталкер</div>
+<div class="entry" data-act="difficulty:gd_veteran">Ветеран</div>
+<div class="entry" data-act="difficulty:gd_master">Мастер</div>
+<div class="entry" data-act="back">Назад</div>
+</div>
+</div>
+<div id="ver-mod"></div>
+<div id="ver-engine"></div>
+<div id="msgbox">
+<div id="mb-text"></div>
+<div id="mb-yes" class="entry" data-act="mb-yes">Да</div>
+<div id="mb-no" class="entry" data-act="mb-no">Нет</div>
+<div id="mb-ok" class="entry" data-act="mb-ok">ОК</div>
+</div>
+</div>
+</body>
+</rml>
