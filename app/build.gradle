@@ -2,6 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'org.op22.android'
     compileSdk 34
+    buildFeatures { buildConfig true }
     ndkVersion '27.3.13750724'
     defaultConfig {
         applicationId 'org.op22.android'
@@ -44,6 +45,9 @@ tasks.configureEach { task ->
         task.doFirst {
             if (!rootProject.file('build-engine/apk-assets/op22/shaders/manifest.json').isFile()) {
                 throw new GradleException('Missing shader pack: run tools/stage_runtime.sh first')
+            }
+            if (!rootProject.file('build-engine/apk-assets/op22/touch/manifest.json').isFile()) {
+                throw new GradleException('Missing touch UI pack: run tools/stage_runtime.sh first')
             }
             ['libmain.so', 'libSDL2.so', 'libc++_shared.so'].each { lib ->
                 if (!rootProject.file("build-engine/apk-libs/arm64-v8a/${lib}").isFile()) {
