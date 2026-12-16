@@ -1,39 +1,85 @@
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="OP-2.2 Android — native runtime" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/roxas458/OP-2.2-Android/actions/workflows/native-engine.yml"><img src="https://github.com/roxas458/OP-2.2-Android/actions/workflows/native-engine.yml/badge.svg" alt="Native ARM64 CI"></a>
+  <img src="https://img.shields.io/badge/Android-ARM64-62754a?style=flat-square" alt="Android ARM64">
+  <img src="https://img.shields.io/badge/Graphics-Vulkan-48554a?style=flat-square" alt="Vulkan">
+  <img src="https://img.shields.io/badge/Status-experimental-8c764b?style=flat-square" alt="Experimental">
+  <a href="LICENSE_SCOPE.md"><img src="https://img.shields.io/badge/Original_code-MIT-62754a?style=flat-square" alt="MIT for original code"></a>
+</p>
+
 # OP-2.2 Android
 
-Experimental, unofficial native Android adaptation of S.T.A.L.K.E.R. OP-2.2.
+An unofficial, noncommercial native Android adaptation of S.T.A.L.K.E.R. OP-2.2, using the OGSR 2 engine baseline. The objective is to run original game data directly on ARM64 Android, without a Windows compatibility layer or CPU emulator.
 
-**0.2.2.5 — ARM64 NGX Header Hotfix**
+[Русский](README_RU.md) · [Builds](https://github.com/roxas458/OP-2.2-Android/actions) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
-The project now prepares the real OGSR 2 source tree and its dependencies in a local cache and invokes its Android CMake target. All 13 source entries now use fixed commit revisions. No third-party sources or original game assets are committed to this repository. No successful engine link, playable APK or OP-2.2 compatibility is claimed.
+## Development status
 
-## Engine build (Linux)
-Install Android NDK 27.3.13750724, CMake >= 3.24, Ninja, Git, Python 3 and a host C/C++ compiler. Set ANDROID_HOME (or ANDROID_NDK_HOME).
-Run `bash tools/build_engine.sh` in a fresh checkout. The target is xr_3da (libmain.so), ARM64, API 29. The separate GitHub Actions native-engine workflow attempts the same build and records diagnostics. It does not publish engine binaries.
+**Engine linked. Device compatibility remains unverified.**
 
-## Asset inspection
-`python3 tools/inspect_assets.py /path/to/OP-2.2` lists likely archive files and root configuration markers without modifying them. This is not archive decoding.
+| Milestone | Status |
+| --- | --- |
+| Pinned upstream source preparation | Verified |
+| Native ARM64 C++ compilation and libmain.so link | Verified in [CI #8](https://github.com/roxas458/OP-2.2-Android/actions/runs/49721557729) |
+| Regression tests | 19 passed in CI #8 |
+| Android dependency validation | GLESv1_CM allowlist corrected; [CI #9](https://github.com/roxas458/OP-2.2-Android/actions/runs/49725865990) rechecks |
+| Experimental engine APK | Not yet verified at publication |
+| Main menu, rendering, scripts and OP-2.2 gameplay | Not verified |
 
-## Diagnostic launcher (separate from engine)
-Install JDK 17, Gradle 8.7, Android SDK 34, NDK 27.3.13750724 and CMake 3.22.1.
-Run `gradle :app:assembleDiagnosticDebug` to build the diagnostic APK. It does not contain the engine.
+The CI badge reflects the workflow, not gameplay readiness. Engine binaries and the experimental APK are not uploaded pending license review.
 
-See [upstream audit](docs/UPSTREAM.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+## Architecture
 
-Unofficial noncommercial fan project. Not affiliated with GSC Game World or the OP-2.2 developers. Supply legally obtained game assets separately. Upstream license notices and source headers must be preserved.
+| Layer | Implementation |
+| --- | --- |
+| Engine baseline | OGSR 2 / X-Ray |
+| Platform | Android NDK, ARM64, SDL2 |
+| Graphics | Vulkan renderer |
+| Audio | OpenAL Soft |
+| Scripting | LuaJIT / Luabind |
+| Packaging | Gradle, native ELF validation |
 
-## Local experimental APK
-After a successful engine build, run `bash tools/stage_runtime.sh`, then `gradle :app:assembleExperimentalDebug`. The launcher now uses the same NDK 27.3.13750724. The experimental flavor embeds the upstream SDL Java sources and real ARM64 shared objects. Do not redistribute until license compliance is complete. Packaging and launch have not been verified.
+Upstream code is prepared locally from fixed revisions in [the source manifest](upstream/sources.json). Other compatible projects may be evaluated; separate integration of OpenXRay, X-Ray Oxygen and GL4ES is not claimed.
 
-The upstream engine changes working directory to the application's external files directory. For a local test, place your legally obtained data there (normally Android/data/org.op22.android/files), with fsgame.ltx and archives at the root. The diagnostic folder picker does not copy files. A candidate config can be generated with `python3 tools/prepare_profile.py ORIGINAL.ltx NEW.ltx`; inspect it before copying into the test directory. It only changes the app-data alias, not other paths or archive compatibility. Use adb logcat -s ogsr for engine logs. No real device validation yet.
+## Build locally
 
-0.2.2 fixes the obsolete SDK tools package request, verifies staged ELF architecture, shared-library dependencies and SDL_main, and attempts experimental packaging in CI only after native build success. Experimental binaries are not uploaded pending license review. Use `python3 tools/archive_probe.py /path/to/OP-2.2` for bounded read-only format hints, not extraction. See [distribution gate](docs/LICENSE_RELEASE_GATE.md).
+Linux host: Android SDK 34, NDK 27.3.13750724, JDK 17, CMake 3.24+, Ninja, Git, Python 3, host C/C++ compiler and Gradle 8.7. Set ANDROID_HOME (or ANDROID_NDK_HOME for engine compilation).
 
-0.2.2.1: CI run 49710452955 installed the SDK and fetched all sources, but the mimalloc patch failed because the pinned upstream already subtracts the guard page in the no-padding implementation. The build now verifies that exact implementation and revision instead of applying an obsolete patch. All engine compilation and packaging remain unverified.
+```bash
+git clone https://github.com/roxas458/OP-2.2-Android.git
+cd OP-2.2-Android
+python3 -m unittest discover -s tests -v
+bash tools/build_engine.sh
+bash tools/stage_runtime.sh
+gradle :app:assembleExperimentalDebug
+```
 
-0.2.2.2 fixes the mimalloc try_run endian probe that stopped CMake in CI run 49710987634. The Android target compiler must report AArch64 and little-endian before the build presets MI_BIG_ENDIAN=OFF. Native linking is still unverified.
+The target is xr_3da (libmain.so), ARM64, Android API 29. The separate diagnostic launcher can be built with `gradle :app:assembleDiagnosticDebug` (CMake 3.22.1); it does not contain the game engine.
 
-0.2.2.3 repairs shell corruption from the previous edit (CI run 49711504800). The target endian check now uses a compile-only preprocessor check. Mocked wrapper tests are not engine compilation.
+## Original game data
 
-0.2.2.4 makes the optional cluster LOD pruning field compatible with meshoptimizer v1.2 through a revision-checked source overlay. On versions lacking the field, shell pruning is not enabled; other LOD settings remain unchanged. No visual or gameplay validation has been completed.
+Game assets are not included. For local testing, use a legally obtained OP-2.2 installation. The experimental runtime expects fsgame.ltx and archives in the app-specific external files directory (normally `Android/data/org.op22.android/files`). The diagnostic folder picker does not copy files.
 
-0.2.2.5 excludes the unused NVIDIA NGX SDK include on ARM64. The previous run reached 2245/2248 Ninja operations but stopped before linking. Complete logs are kept in the diagnostics artifact; CI console output is bounded. No APK or successful link yet.
+```bash
+python3 tools/inspect_assets.py /path/to/OP-2.2
+python3 tools/archive_probe.py /path/to/OP-2.2
+python3 tools/prepare_profile.py ORIGINAL.ltx NEW.ltx
+adb logcat -s ogsr
+```
+
+Asset tools are read-only except the profile generator, which writes a separate candidate configuration. Review the generated file before use. Archive decoding, mod ABI and real device startup are not yet established.
+
+## Credits and licensing
+
+<img src="docs/assets/logo.svg" align="right" width="84" alt="OP-2.2 Android monogram">
+
+**Project owner & maintainer:** [roxas458](https://github.com/roxas458)
+
+The Android adaptation is independently maintained. OGSR 2, OGSR Engine, X-Ray and all other upstream authors retain their original authorship and rights. Original maintainer-owned code is under [MIT](LICENSE), subject to the [license scope](LICENSE_SCOPE.md). The combined engine is **not** MIT-licensed; OGSR 2 has noncommercial terms and dependencies retain their own licenses.
+
+[Third-party notices](THIRD_PARTY_NOTICES.md) · [Upstream audit](docs/UPSTREAM.md) · [Distribution gate](docs/LICENSE_RELEASE_GATE.md)
+
+Unofficial fan project; not affiliated with GSC Game World or the OP-2.2 developers. No proprietary game assets are distributed here.
