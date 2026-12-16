@@ -48,7 +48,7 @@ final class AssetInstaller {
         return entries;
     }
     private static void checkCancelled() { if(Thread.currentThread().isInterrupted()) throw new CancellationException(); }
-    private static boolean archive(String name) { return name.matches(".*\\.(db[0-9a-z]*|xdb|sq[0-9a-z]*)"); }
+    private static boolean archive(String name) { return name.matches(".*\\.(db[0-9a-z_]*|xdb|sq[0-9a-z_]*)"); }
     private InputStream open(Entry e) throws IOException {
         InputStream input=resolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree,e.id));
         if(input==null) throw new IOException("Cannot open "+e.name);
