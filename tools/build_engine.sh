@@ -12,6 +12,8 @@ src="$root/.upstream/ogsr"
 deps="$root/.upstream/deps"
 python3 tools/patch_renderer.py "$src"
 python3 tools/patch_localization.py "$src"
+python3 tools/patch_legacy_tables.py "$src"
+python3 tools/patch_legacy_input.py "$src"
 python3 tools/patch_config.py "$src"
 patch="$src/3rd_party/Src/mimalloc/patches/0001-guarded-usable-size-without-padding.patch"
 if [ -f "$patch" ]; then
