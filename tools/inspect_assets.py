@@ -2,6 +2,7 @@
 """Read-only inventory of an existing local game directory; not an archive decoder."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 def inspect(root):
@@ -12,7 +13,7 @@ def inspect(root):
     archives = []
     for p in entries:
         name = p.name.casefold()
-        if p.is_file() and (".db" in name and name.rsplit(".db", 1)[1].isalnum() or name.endswith(".db")):
+        if p.is_file() and re.fullmatch(r".*\.(db[0-9a-z_]*|xdb|sq[0-9a-z_]*)", name):
             archives.append({"name": p.name, "bytes": p.stat().st_size})
     return {"has_fsgame": any(p.name.casefold() == "fsgame.ltx" and p.is_file() for p in entries),
             "has_gamedata": any(p.name.casefold() == "gamedata" and p.is_dir() for p in entries),
