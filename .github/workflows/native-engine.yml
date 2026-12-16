@@ -45,6 +45,8 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic tests/cpp/xml_paths_test.cpp -o /tmp/op22-xml-path-test
           /tmp/op22-xml-path-test
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic tests/cpp/asset_bounds_test.cpp -o /tmp/op22-asset-bounds-test
+          /tmp/op22-asset-bounds-test
       - name: Attempt upstream ARM64 engine build
         shell: bash
         run: |
