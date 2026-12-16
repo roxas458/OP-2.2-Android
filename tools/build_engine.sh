@@ -19,6 +19,7 @@ python3 tools/patch_legacy_menu.py "$src"
 python3 tools/patch_rml_vfs.py "$src"
 python3 tools/patch_legacy_input.py "$src"
 python3 tools/patch_config.py "$src"
+python3 tools/patch_legacy_resources.py "$src"
 patch="$src/3rd_party/Src/mimalloc/patches/0001-guarded-usable-size-without-padding.patch"
 if [ -f "$patch" ]; then
   m="$src/3rd_party/Src/mimalloc/mimalloc"
