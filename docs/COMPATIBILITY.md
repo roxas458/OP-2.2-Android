@@ -18,3 +18,6 @@ CI run 49710452955: SDK and 13 source checkouts succeeded; 9 tests passed. The b
 
 ## 0.2.2.2
 Run 49710987634 passed 12 unit tests and the mimalloc guarded-size verification. CMake failed at mimalloc check_big_endian (MI_BIG_ENDIAN_EXITCODE): its check_c_source_runs cannot execute Android binaries on the host. The pinned source test returns 1 for little-endian and 0 for big-endian. The build now verifies the actual Android Clang target's predefined architecture and byte-order macros before setting MI_BIG_ENDIAN:BOOL=OFF to bypass only this run-time probe. Vulkan 1.3.275 was found by CMake; native linking and APK packaging did not run.
+
+## 0.2.2.3
+Run 49711504800 failed before CMake because malformed grep lines contained duplicated build commands. This was an integration-script regression, not a C++ error. Replace the entire malformed block with a compiler-only check and one CMake configure command. Add a mocked shell test to verify arguments and failure behavior.

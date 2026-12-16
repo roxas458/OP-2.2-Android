@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2.3
+- Repair malformed shell lines introduced in 0.2.2.2; use a compile-only Android ARM64 endian probe and pass MI_BIG_ENDIAN=OFF exactly once.
+- Add shell syntax and mocked build-wrapper regression tests covering CMake arguments and probe failure.
+- Native build remains unverified.
+
 ## 0.2.2.2
 - Fix mimalloc cross-compilation endian detection by verifying target Clang predefined macros and setting MI_BIG_ENDIAN=OFF for Android ARM64 only.
 - CI run 49710987634 passed 12 tests and source preparation; CMake found Vulkan but did not complete configuration.
