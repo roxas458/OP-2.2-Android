@@ -80,7 +80,52 @@ PATCHES = {
         clamp(g_pad_touch.y[i], 0.f, 1.f);
 #endif'''),
     ],
+    "ogsr_engine/xr_3da/android/xr_android_pad.cpp": [
+        (b'        for (int i = 0, k = SDL_GetNumTouchFingers(dev); i < k; ++i, ++n)\n        {\n            const SDL_Finger* f = n < 4 ? SDL_GetTouchFinger(dev, i) : nullptr;\n            if (!f)\n                continue;',
+         br'''        for (int i = 0, k = SDL_GetNumTouchFingers(dev); i < k && n < 4; ++i)
+        {
+            const SDL_Finger* f = SDL_GetTouchFinger(dev, i);
+            if (!f || !(f->x >= 0.f && f->x <= 1.f && f->y >= 0.f && f->y <= 1.f))
+                continue;'''),
+        (b'            out->touch_y[n] = int32_t(f->y * 720.f);',
+         b'            out->touch_y[n] = int32_t(f->y * 720.f);\n            ++n;'),
+    ],
     "ogsr_engine/xrGame/ui_rml.cpp": [
+        (b'        Msg("! [rml] Rml::Initialise failed");\n        return false;',
+         br'''        Msg("! [rml] Rml::Initialise failed");
+#ifdef __ANDROID__
+        // The pinned RmlUi cannot Shutdown a failed Initialise. Stop retrying
+        // this process instead of repeatedly allocating and initializing pools.
+        op22_rml_init_failed = true;
+        Rml::SetSystemInterface(nullptr);
+        Rml::SetRenderInterface(nullptr);
+        Rml::SetFontEngineInterface(nullptr);
+        Rml::SetFileInterface(nullptr);
+        xr_delete(s_render);
+        xr_delete(s_system);
+        xr_delete(s_fonts);
+#endif
+        return false;'''),
+        (b'    if (!UIRender)\n        return false;\n\n    s_system = xr_new<XraySystem>();',
+         br'''    if (!UIRender)
+        return false;
+#ifdef __ANDROID__
+    static bool op22_rml_init_failed = false;
+    if (op22_rml_init_failed)
+        return false;
+#endif
+
+    s_system = xr_new<XraySystem>();'''),
+        (b'        Msg("! [rml] CreateContext failed");\n        Rml::Shutdown();\n        return false;',
+         br'''        Msg("! [rml] CreateContext failed");
+        Rml::Shutdown();
+#ifdef __ANDROID__
+        xr_delete(s_render);
+        xr_delete(s_system);
+        xr_delete(s_fonts);
+#endif
+        return false;'''),
+
         (b'            s_context->ProcessTouchEnd(Rml::TouchList{Rml::Touch{s_f.id, s_f.last}}, 0);',
          br'''#ifdef __ANDROID__
             if (!want || !t.frame || Device.dwFrame - t.frame > 1)
