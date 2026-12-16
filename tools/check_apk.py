@@ -27,3 +27,6 @@ def verify(path):
 
 if __name__ == "__main__":
     verify(Path(sys.argv[1]))
+    from stage_touch_ui import verify as verify_touch
+    with zipfile.ZipFile(sys.argv[1]) as apk:
+        verify_touch(apk)
