@@ -75,6 +75,39 @@ DDS_PATCHES = [
     VkDeviceSize dataSize = F->length() - F->tell();
 #endif
     void* data = xr_malloc(dataSize);'''),
+    (b'    // Create texture at the resident dimensions.',
+     br'''#ifdef __ANDROID__
+    VkImageFormatProperties op22_format_props{};
+    const auto op22_format_result = vkGetPhysicalDeviceImageFormatProperties(
+        VulkanHW.m_PhysicalDevice, format, VK_IMAGE_TYPE_2D, VK_IMAGE_TILING_OPTIMAL,
+        VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, 0, &op22_format_props);
+    if (op22_format_result != VK_SUCCESS || width > op22_format_props.maxExtent.width ||
+        height > op22_format_props.maxExtent.height || mipLevels > op22_format_props.maxMipLevels)
+    {
+        Msg("[OP22] GPU does not support DDS format %d: %s", (int)format, filename);
+        if (ownsData) { void* p = const_cast<void*>(data); xr_free(p); }
+        return {};
+    }
+#endif
+    // Create texture at the resident dimensions.'''),
+    (b'    Create(width, height, format, totalMips, usage);',
+     br'''#ifdef __ANDROID__
+    VkImageFormatProperties op22_cube_format{};
+    const auto op22_cube_result = vkGetPhysicalDeviceImageFormatProperties(
+        VulkanHW.m_PhysicalDevice, format, VK_IMAGE_TYPE_2D, VK_IMAGE_TILING_OPTIMAL,
+        usage, VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT, &op22_cube_format);
+    if (op22_cube_result != VK_SUCCESS || width > op22_cube_format.maxExtent.width ||
+        height > op22_cube_format.maxExtent.height || totalMips > op22_cube_format.maxMipLevels ||
+        op22_cube_format.maxArrayLayers < 6)
+    {
+        Msg("[OP22] GPU does not support cubemap DDS format %d: %s", (int)format, filename);
+        m_bCubemap = false;
+        m_ArrayLayers = 1;
+        FS.r_close(F);
+        return false;
+    }
+#endif
+    Create(width, height, format, totalMips, usage);'''),
 ]
 
 MODEL_PATCHES = [
