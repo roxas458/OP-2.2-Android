@@ -47,7 +47,15 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          bash tools/build_engine.sh 2>&1 | tee engine-build.log
+          # Preserve the complete log in the diagnostic artifact; keep console output bounded.
+          if bash tools/build_engine.sh >engine-build.log 2>&1; then
+            tail -n 40 engine-build.log
+          else
+            rc=$?
+            grep -E 'fatal error:|error:|FAILED:|undefined symbol|CMake Error|ninja:' engine-build.log | cut -c1-600 | tail -n 100 || true
+            tail -n 30 engine-build.log | cut -c1-600
+            exit "$rc"
+          fi
       - name: Stage and verify native runtime
         run: bash tools/stage_runtime.sh 2>&1 | tee runtime-check.log
         shell: bash

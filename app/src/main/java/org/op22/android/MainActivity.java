@@ -31,7 +31,7 @@ public final class MainActivity extends Activity {
         title.setTextSize(26);
         layout.addView(title);
         TextView stage = new TextView(this);
-        stage.setText("0.2.2.4 • Экспериментальная адаптация.");
+        stage.setText("0.2.2.5 • Экспериментальная адаптация.");
         layout.addView(stage);
         TextView nativeStatus = new TextView(this);
         try {

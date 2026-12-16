@@ -13,3 +13,17 @@ class RendererOverlayTests(unittest.TestCase):
         for source in (b"unknown", OLD + OLD):
             with self.assertRaises(ValueError):
                 adapt(source)
+
+
+class NgxHeaderTests(unittest.TestCase):
+    def test_guard_and_preserve(self):
+        from tools.patch_renderer import adapt_hw
+        source = b'// copyright\n#include "nvsdk_ngx_vk.h"  // original comment\n#include "vk_sl.h"\n'
+        expected = b'// copyright\n#if !defined(__aarch64__)\n#include "nvsdk_ngx_vk.h"  // original comment\n#endif\n#include "vk_sl.h"\n'
+        self.assertEqual(adapt_hw(source), expected)
+        self.assertEqual(adapt_hw(expected), expected)
+
+    def test_reject_missing_include(self):
+        from tools.patch_renderer import adapt_hw
+        with self.assertRaises(ValueError):
+            adapt_hw(b"unknown")

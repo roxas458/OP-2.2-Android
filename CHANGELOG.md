@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2.5
+- Guard the NVIDIA NGX header on ARM64, matching the existing upstream feature-query guard.
+- Preserve full diagnostic artifact while reducing CI console output.
+- Add two regression tests for the NGX include overlay.
+- Run 49713059332 reached 2245/2248 Ninja operations; linking and APK packaging were not reached.
+
 ## 0.2.2.4
 - Fix OGSR 2 cluster LOD compilation against pinned meshoptimizer v1.2 by enabling simplify_prune only when supported by the actual config type.
 - Apply revision-checked renderer overlay at build time; keep original source notices.

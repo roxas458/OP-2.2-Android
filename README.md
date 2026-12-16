@@ -2,7 +2,7 @@
 
 Experimental, unofficial native Android adaptation of S.T.A.L.K.E.R. OP-2.2.
 
-**0.2.2.4 — Vulkan Renderer Compatibility Hotfix**
+**0.2.2.5 — ARM64 NGX Header Hotfix**
 
 The project now prepares the real OGSR 2 source tree and its dependencies in a local cache and invokes its Android CMake target. All 13 source entries now use fixed commit revisions. No third-party sources or original game assets are committed to this repository. No successful engine link, playable APK or OP-2.2 compatibility is claimed.
 
@@ -35,3 +35,5 @@ The upstream engine changes working directory to the application's external file
 0.2.2.3 repairs shell corruption from the previous edit (CI run 49711504800). The target endian check now uses a compile-only preprocessor check. Mocked wrapper tests are not engine compilation.
 
 0.2.2.4 makes the optional cluster LOD pruning field compatible with meshoptimizer v1.2 through a revision-checked source overlay. On versions lacking the field, shell pruning is not enabled; other LOD settings remain unchanged. No visual or gameplay validation has been completed.
+
+0.2.2.5 excludes the unused NVIDIA NGX SDK include on ARM64. The previous run reached 2245/2248 Ninja operations but stopped before linking. Complete logs are kept in the diagnostics artifact; CI console output is bounded. No APK or successful link yet.

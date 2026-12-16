@@ -24,3 +24,6 @@ Run 49711504800 failed before CMake because malformed grep lines contained dupli
 
 ## 0.2.2.4
 Run 49711770770 passed 14 tests, CMake configuration and generation, and reached 1108/2248 Ninja operations. vk_world_gpu.cpp:1226 failed because clodConfig in meshoptimizer v1.2 has no simplify_prune field. The pinned header has no equivalent config option; the overlay enables it only when available via a dependent C++20 requires expression. Without it, normal simplification remains in use, but disconnected shells may remain at higher detail and performance/appearance require validation. Original upstream notices are unchanged. The renderer source in particular requires in-game author credit before distributing a binary. Ninja now collects up to ten failed commands per attempt; no engine link has been verified.
+
+## 0.2.2.5
+Run 49713059332 produced a 174 MB engine-build.log. Only one new compilation error was found: HW_Vulkan.cpp:10 cannot find nvsdk_ngx_vk.h. All NVSDK_NGX feature-query code in that file is already guarded by !defined(__aarch64__). Guard the header in the same way, without adding desktop NVIDIA dependencies or modifying non-ARM64 behavior. Ninja reached 2245/2248 operations before stopping. Runtime linking and packaging are unverified.

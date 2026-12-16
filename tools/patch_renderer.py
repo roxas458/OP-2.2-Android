@@ -20,6 +20,20 @@ def adapt(source):
         raise ValueError("Unexpected cluster LOD source; inspect the upstream revision")
     return source.replace(OLD, NEW, 1)
 
+HW_RELATIVE = "ogsr_engine/Layers/xrRenderVulkan/HW_Vulkan.cpp"
+NGX_INCLUDE = b'#include "nvsdk_ngx_vk.h"'
+NGX_GUARD = b'#if !defined(__aarch64__)\n#include "nvsdk_ngx_vk.h"'
+def adapt_hw(source):
+    if source.count(NGX_GUARD) == 1:
+        return source
+    if source.count(NGX_INCLUDE) != 1:
+        raise ValueError("Unexpected NVIDIA NGX include")
+    start = source.index(NGX_INCLUDE)
+    end = source.index(b"\n", start)
+    # Keep the original include and trailing comment, but only on the platforms
+    # where the upstream NGX feature query is actually compiled.
+    return source[:start] + b"#if !defined(__aarch64__)\n" + source[start:end] + b"\n#endif" + source[end:]
+
 def main():
     root = Path(sys.argv[1])
     revision = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
@@ -30,7 +44,12 @@ def main():
     after = adapt(before)
     if after != before:
         path.write_bytes(after)
-    print("Verified optional cluster LOD pruning overlay; original headers and license retained")
+    hw = root / HW_RELATIVE
+    before = hw.read_bytes()
+    after = adapt_hw(before)
+    if after != before:
+        hw.write_bytes(after)
+    print("Verified cluster LOD and ARM64 NGX include overlays; original notices retained")
 
 if __name__ == "__main__":
     main()
