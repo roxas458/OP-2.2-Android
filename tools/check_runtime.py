@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 SYSTEM = {"libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so",
-          "libvulkan.so", "libEGL.so", "libGLESv2.so", "libGLESv3.so",
+          "libvulkan.so", "libEGL.so", "libGLESv1_CM.so", "libGLESv2.so", "libGLESv3.so",
           "libOpenSLES.so", "libaaudio.so", "libz.so", "libatomic.so",
           "libjnigraphics.so", "libmediandk.so", "libnativewindow.so"}
 
