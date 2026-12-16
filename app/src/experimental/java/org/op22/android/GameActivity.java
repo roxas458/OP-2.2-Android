@@ -7,7 +7,7 @@ import android.content.pm.PackageManager;
 
 /** Experimental upstream SDL entry point; no claim of game compatibility. */
 public final class GameActivity extends SDLActivity {
-    @Override protected void onCreate(Bundle state) {
+    @Override public void onCreate(Bundle state) {
         Log.i("OP22", "SDL startup: SDK=" + android.os.Build.VERSION.SDK_INT
                 + ", ABI=" + java.util.Arrays.toString(android.os.Build.SUPPORTED_ABIS)
                 + ", Vulkan feature=" + getPackageManager().hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
