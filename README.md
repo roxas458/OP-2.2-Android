@@ -26,10 +26,10 @@ An unofficial, noncommercial native Android adaptation of S.T.A.L.K.E.R. OP-2.2,
 | Native ARM64 C++ compilation and libmain.so link | Verified in [CI #8](https://github.com/roxas458/OP-2.2-Android/actions/runs/49721557729) |
 | Regression tests | 19 passed in CI #8 |
 | Android dependency validation | Verified in [CI #9](https://github.com/roxas458/OP-2.2-Android/actions/runs/49725865990) |
-| Experimental engine APK | Packaged and native contents verified in CI #9; no APK artifact |
+| Experimental engine APK | Packaged and native contents verified in CI #9 and #10; manual artifact upload option added |
 | Main menu, rendering, scripts and OP-2.2 gameplay | Not verified |
 
-The CI badge reflects the workflow, not gameplay readiness. Engine binaries and the experimental APK are not uploaded pending license review.
+The CI badge reflects the workflow, not gameplay readiness. Automatic builds upload diagnostics only. Manual artifact upload is available after the distribution gate is satisfied: Actions → Native ARM64 engine attempt → Run workflow → upload_experimental_apk. The artifact includes the APK and collected license notices.
 
 ## Architecture
 
