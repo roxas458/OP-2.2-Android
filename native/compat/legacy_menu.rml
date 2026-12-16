@@ -45,6 +45,7 @@ body { font-family: letterica18; font-size: 24dp; color: #ede8d9; background-col
 </div>
 <div id="ver-mod"></div>
 <div id="ver-engine"></div>
+<div style="font-size: 15dp; color: #a7b3b0;">OGSR 2 / Vulkan — Egor Babushkin and upstream contributors</div>
 <div id="msgbox">
 <div id="mb-text"></div>
 <div id="mb-yes" class="entry" data-act="mb-yes">Да</div>
