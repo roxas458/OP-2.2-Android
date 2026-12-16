@@ -1,5 +1,15 @@
 # Changelog
 
+## Repository identity & licensing overhaul (documentation)
+- Add original vector logo and atmospheric banner, bilingual README, and development roadmap.
+- Add MIT license for maintainer-owned original material and explicit license scope; retain upstream terms.
+- Document pinned source provenance and the outstanding distribution review.
+- No runtime version change or engine source changes in this documentation update.
+
+## 0.2.2.5 — runtime verification follow-up
+- CI run 49721557729 linked ARM64 libmain.so and passed 19 tests; staging failed on the SDL2 system GLESv1_CM dependency.
+- Commit 31f73e0 adds the missing Android system library to the verification allowlist; CI run 49725865990 rechecks the runtime.
+
 ## 0.2.2.5
 - Guard the NVIDIA NGX header on ARM64, matching the existing upstream feature-query guard.
 - Preserve full diagnostic artifact while reducing CI console output.
