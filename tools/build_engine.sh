@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+ndk="${ANDROID_NDK_HOME:-$sdk/ndk/27.3.13750724}"
+test -f "$ndk/build/cmake/android.toolchain.cmake" || { echo "Install NDK 27.3.13750724"; exit 2; }
+python3 tools/fetch_upstream.py
+src="$root/.upstream/ogsr"
+deps="$root/.upstream/deps"
+patch="$src/3rd_party/Src/mimalloc/patches/0001-guarded-usable-size-without-padding.patch"
+if [ -f "$patch" ]; then
+  m="$src/3rd_party/Src/mimalloc/mimalloc"
+  if git -C "$m" apply --check "$patch"; then
+    git -C "$m" apply "$patch"
+  else
+    echo "Upstream mimalloc patch cannot be applied; inspect before proceeding."
+    exit 3
+  fi
+fi
+cmake -S "$src/ogsr_engine" -B "$root/build-engine/android-arm64" -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_shared \
+  -DCMAKE_BUILD_TYPE=Release -DOGSR_WITH_GNS=OFF \
+  -DOGSR_SDL2_DIR="$deps/SDL2" -DOGSR_OPENAL_DIR="$deps/openal-soft"
+cmake --build "$root/build-engine/android-arm64" --target xr_3da --parallel "${OP22_JOBS:-2}"
+so="$root/build-engine/android-arm64/xr_3da/libmain.so"
+test -f "$so"
+"$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h "$so"
+echo "Engine linked; gameplay and OP-2.2 compatibility remain unverified."

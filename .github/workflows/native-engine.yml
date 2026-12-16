@@ -1,0 +1,45 @@
+name: Native ARM64 engine attempt
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-engine.yml'
+      - 'upstream/**'
+      - 'tools/build_engine.sh'
+      - 'tools/fetch_upstream.py'
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Asset inventory unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build gcc g++ pkg-config
+          sdkmanager "ndk;27.3.13750724"
+          cmake --version
+      - name: Attempt upstream ARM64 engine build
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tools/build_engine.sh 2>&1 | tee engine-build.log
+      - name: Preserve diagnostics (no engine binaries)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-engine-diagnostics
+          path: |
+            engine-build.log
+            .upstream/resolved.json
+            build-engine/android-arm64/CMakeCache.txt
+            build-engine/android-arm64/CMakeFiles/CMakeConfigureLog.yaml
+          include-hidden-files: true
+          if-no-files-found: warn

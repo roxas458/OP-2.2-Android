@@ -1,0 +1,67 @@
+[
+  {
+    "path": "ogsr",
+    "url": "https://github.com/babasha/OGSR-2.git",
+    "revision": "fe9205c557dcb36eac284a7c60b340b434dfd0b9"
+  },
+  {
+    "path": "deps/SDL2",
+    "url": "https://github.com/libsdl-org/SDL.git",
+    "revision": "fa24d868ac2f8fd558e4e914c9863411245db8fd"
+  },
+  {
+    "path": "deps/openal-soft",
+    "url": "https://github.com/kcat/openal-soft.git",
+    "revision": "dc7d7054a5b4f3bec1dc23a42fd616a0847af948"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/concurrentqueue/concurrentqueue",
+    "url": "https://github.com/cameron314/concurrentqueue.git",
+    "revision": "f8ea55c7e889fe9ba009eee166283ea24a531001"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/libsquashfs/squashfs-tools-ng",
+    "url": "https://github.com/AgentD/squashfs-tools-ng.git",
+    "revision": "e3dcf1770fd77a0babcca422dcbe7b2cc7b8ab90"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/lz4/lz4",
+    "url": "https://github.com/lz4/lz4.git",
+    "revision": "4f844f694797fda23360170271fbbf39d3f1594c"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/zstd/zstd",
+    "url": "https://github.com/facebook/zstd.git",
+    "revision": "refs/heads/dev"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/mimalloc/mimalloc",
+    "url": "https://github.com/microsoft/mimalloc.git",
+    "revision": "e84d276f0c867b7411002caac103343591dc974f"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/cpputils/cpputils",
+    "url": "https://github.com/tzcnt/cpputils.git",
+    "revision": "1627271be1fc3a75b9398a17c2ef36c4f21d4eb3"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/VulkanMemoryAllocator/VulkanMemoryAllocator",
+    "url": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git",
+    "revision": "0f1a757da579831283413295cc7f3b47eb521c77"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/meshoptimizer",
+    "url": "https://github.com/zeux/meshoptimizer.git",
+    "revision": "9d9890c73011d75920af614485296d1e03e95448"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/RmlUi",
+    "url": "https://github.com/mikke89/RmlUi.git",
+    "revision": "2230d1a6e8e0848ed87a5761e2a5160b2a175ba4"
+  },
+  {
+    "path": "ogsr/3rd_party/Src/freetype",
+    "url": "https://github.com/freetype/freetype.git",
+    "revision": "42608f77f20749dd6ddc9e0536788eaad70ea4b5"
+  }
+]

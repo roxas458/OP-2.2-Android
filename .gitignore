@@ -10,3 +10,7 @@ game-data/
 gamedata/
 *.db
 *.db[0-9]*
+.upstream/
+build-engine/
+__pycache__/
+engine-build.log

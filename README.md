@@ -2,21 +2,21 @@
 
 Experimental, unofficial native Android adaptation of S.T.A.L.K.E.R. OP-2.2.
 
-**Version 0.1.0 — Native Android Foundation.** This is a diagnostic prototype, not a playable port. No original game assets or third-party engine sources are bundled yet.
+**0.2.0 — Upstream Engine Integration & Native ARM64 Runtime (build attempt)**
 
-## Build
+The project now prepares the real OGSR 2 source tree and its dependencies in a local cache and invokes its Android CMake target. The OGSR revision is fixed; zstd's development branch is the one provisional dependency, and its resolved SHA is recorded. No third-party sources or original game assets are committed to this repository. No successful engine link, playable APK or OP-2.2 compatibility is claimed.
+
+## Engine build (Linux)
+Install Android NDK 27.3.13750724, CMake >= 3.24, Ninja, Git, Python 3 and a host C/C++ compiler. Set ANDROID_HOME (or ANDROID_NDK_HOME).
+Run `bash tools/build_engine.sh` in a fresh checkout. The target is xr_3da (libmain.so), ARM64, API 29. The separate GitHub Actions native-engine workflow attempts the same build and records diagnostics. It does not publish engine binaries.
+
+## Asset inspection
+`python3 tools/inspect_assets.py /path/to/OP-2.2` lists likely archive files and root configuration markers without modifying them. This is not archive decoding.
+
+## Diagnostic launcher (separate from engine)
 Install JDK 17, Gradle 8.7, Android SDK 34, NDK 26.3.11579264 and CMake 3.22.1.
-Run `gradle :app:assembleDebug` from the repository root.
-The target ABI is arm64-v8a; minimum Android API is 26. APK: app/build/outputs/apk/debug/app-debug.apk.
-
-## Test
-Install the diagnostic APK, select an existing OP-2.2 folder using Android's system picker and review the reported folder markers and native Vulkan-loader status. Detection is heuristic and does not guarantee asset compatibility. The app does not execute game code or modify the selected folder.
-
-## Architecture
-- Android activity and Storage Access Framework folder diagnostics.
-- C++17 JNI native platform probe.
-- Planned: audited engine import, filesystem adapter, script compatibility, renderer and input integration.
+Run `gradle :app:assembleDebug` to build the diagnostic APK. The launcher remains version 0.1.0 and cannot launch the engine.
 
 See [upstream audit](docs/UPSTREAM.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
-Unofficial fan project; not affiliated with GSC Game World or the OP-2.2 developers. Original game and mod files must be supplied separately by the user. Source attribution and original license notices must be retained for all future imports.
+Unofficial noncommercial fan project. Not affiliated with GSC Game World or the OP-2.2 developers. Supply legally obtained game assets separately. Upstream license notices and source headers must be preserved.
