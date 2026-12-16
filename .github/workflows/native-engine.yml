@@ -41,6 +41,10 @@ jobs:
           sudo apt-get install -y ninja-build gcc g++ pkg-config
           sdkmanager "ndk;27.3.13750724" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1"
           cmake --version
+      - name: Host XML include path regression checks
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic tests/cpp/xml_paths_test.cpp -o /tmp/op22-xml-path-test
+          /tmp/op22-xml-path-test
       - name: Attempt upstream ARM64 engine build
         shell: bash
         run: |
