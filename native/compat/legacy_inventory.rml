@@ -1,0 +1,58 @@
+<rml>
+<head>
+<title>Inventory compatibility</title>
+<style>
+body { font-family: letterica18; font-size: 18dp; color: #e8e4d8; background-color: #121719; }
+#stage { width: 1024dp; height: 768dp; position: relative; }
+#header { position: absolute; left: 32dp; top: 24dp; font-size: 28dp; color: #d6bd89; }
+#notice { position: absolute; left: 32dp; top: 63dp; font-size: 16dp; color: #adb9b6; }
+.panel { position: absolute; padding: 12dp; background-color: #202729; border: 1dp #52605e; }
+.title { margin-bottom: 8dp; color: #d6bd89; }
+.slot { display: inline-block; width: 154dp; height: 65dp; margin: 3dp; font-size: 16dp; }
+.dd { position: relative; background-color: #151c1e; }
+.slot .dd { width: 148dp; height: 43dp; }
+#equipment { left: 32dp; top: 100dp; width: 340dp; }
+#bag-panel { left: 402dp; top: 100dp; width: 565dp; height: 512dp; }
+#bag-scroll { width: 540dp; height: 466dp; overflow-y: auto; overflow-x: hidden; }
+#dd-bag { width: 520dp; }
+#belt-panel { left: 32dp; top: 638dp; width: 935dp; height: 88dp; }
+#dd-belt { width: 880dp; height: 40dp; }
+.ci, .bgc, .na { position: absolute; box-sizing: border-box; }
+.bgc { border: 1dp #344144; background-color: #192124; }
+.na { background-color: #101516; }
+.ci { border: 1dp #697977; background-color: #2b3537; }
+.ci.sel { border: 2dp #d6bd89; }
+#ctx { position: absolute; display: none; background-color: #242d30; min-width: 180dp; }
+.act { padding: 9dp 12dp; border-bottom: 1dp #52605e; }
+.act:hover { background-color: #46534e; }
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="header">Инвентарь</div>
+<div id="notice">Временный интерфейс совместимости. Возврат — клавиша Esc или кнопка закрытия Android.</div>
+<div id="equipment" class="panel">
+<div class="title">Снаряжение</div>
+<div class="slot">Слот 1<div class="dd" id="dd-pistol" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">Слот 2<div class="dd" id="dd-automatic" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">Слот 3<div class="dd" id="dd-knife" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">Прибор<div class="dd" id="dd-binocular" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">Детектор<div class="dd" id="dd-detector" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">Фонарь<div class="dd" id="dd-torch" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">Шлем<div class="dd" id="dd-helmet" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">ПНВ<div class="dd" id="dd-nv" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">Биодетектор<div class="dd" id="dd-biodet" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+<div class="slot">Костюм<div class="dd" id="dd-outfit" data-cells-x="1" data-cells-y="1" data-cell-w="148" data-cell-h="43" data-fit="1"></div></div>
+</div>
+<div id="bag-panel" class="panel">
+<div class="title">Рюкзак</div>
+<div id="bag-scroll"><div class="dd" id="dd-bag" data-cells-x="10" data-cells-y="9" data-cell-w="52" data-cell-h="52" data-bg="1" data-gap="1" data-unlimited="1"></div></div>
+</div>
+<div id="belt-panel" class="panel">
+<div class="title">Пояс</div>
+<div class="dd" id="dd-belt" data-cells-x="22" data-cells-y="1" data-cell-w="40" data-cell-h="40" data-bg="1" data-gap="1"></div>
+</div>
+<div id="ctx"></div>
+</div>
+</body>
+</rml>
